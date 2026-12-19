@@ -23,8 +23,8 @@ const customer = {
 };
 
 const cart = [
-  { productId: "prd_aster_vase", variantId: "sage", quantity: 2 },
-  { productId: "prd_pourover_set", variantId: null, quantity: 1 },
+  { productId: "prd_tumbler", variantId: "lagoon", quantity: 2 },
+  { productId: "prd_dinner_plate", variantId: "ash", quantity: 1 },
 ];
 const EXPECTED_TOTAL = 7_767_500; // ₦69,000 + ₦3,500 shipping + ₦5,175 VAT
 
@@ -48,8 +48,8 @@ function fakePaystack(overrides: Partial<PaystackApi> = {}) {
 const metadata = {
   app: "kestrel-demo",
   cart: [
-    { p: "prd_aster_vase", v: "sage", q: 2 },
-    { p: "prd_pourover_set", v: null, q: 1 },
+    { p: "prd_tumbler", v: "lagoon", q: 2 },
+    { p: "prd_dinner_plate", v: "ash", q: 1 },
   ],
   customer: {
     fullName: "Jamie Demo",
@@ -134,7 +134,7 @@ describe("startCheckout", () => {
   it.each([
     [
       "stock",
-      [{ productId: "prd_halden_lamp", variantId: "cream", quantity: 4 }],
+      [{ productId: "prd_serving_bowl", variantId: "ash", quantity: 4 }],
       "out_of_stock",
     ],
     [
@@ -229,18 +229,18 @@ describe("evaluateTransaction (amount verification)", () => {
         },
         items: [
           {
-            productId: "prd_aster_vase",
-            name: "Aster Ceramic Vase",
+            productId: "prd_tumbler",
+            name: "Tumbler, 240 ml",
             unitPrice: 1_850_000,
             quantity: 2,
-            variant: "sage",
+            variant: "lagoon",
           },
           {
-            productId: "prd_pourover_set",
-            name: "Slow Morning Pour-Over Set",
+            productId: "prd_dinner_plate",
+            name: "Dinner plate, 27 cm",
             unitPrice: 3_200_000,
             quantity: 1,
-            variant: null,
+            variant: "ash",
           },
         ],
       },
@@ -275,7 +275,7 @@ describe("evaluateTransaction (amount verification)", () => {
       REF,
       transaction({
         amount: 1_850_000 + 350_000 + 138_750,
-        metadata: { ...metadata, cart: [{ p: "prd_aster_vase", v: "sage", q: 2 }] },
+        metadata: { ...metadata, cart: [{ p: "prd_tumbler", v: "lagoon", q: 2 }] },
       }),
     );
     expect(!result.ok && result.code).toBe("amount_mismatch");

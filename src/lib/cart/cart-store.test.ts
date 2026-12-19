@@ -51,7 +51,7 @@ describe("cart store", () => {
   });
 
   it("loads a valid stored cart", async () => {
-    const items = [{ productId: "prd_aster_vase", variantId: "sage", quantity: 2 }];
+    const items = [{ productId: "prd_tumbler", variantId: "lagoon", quantity: 2 }];
     const store = await loadStore(memoryStorage({ [KEY]: stored(items) }));
     expect(store.getCartSnapshot()).toEqual(items);
   });
@@ -61,11 +61,11 @@ describe("cart store", () => {
     ["a wrong version", JSON.stringify({ version: 2, items: [] })],
     [
       "a negative quantity",
-      stored([{ productId: "prd_aster_vase", variantId: "sage", quantity: -3 }]),
+      stored([{ productId: "prd_tumbler", variantId: "lagoon", quantity: -3 }]),
     ],
     [
       "a huge quantity",
-      stored([{ productId: "prd_aster_vase", variantId: "sage", quantity: 1e9 }]),
+      stored([{ productId: "prd_tumbler", variantId: "lagoon", quantity: 1e9 }]),
     ],
     ["a non-array", JSON.stringify({ version: 1, items: "lots" })],
   ])("discards tampered data: %s", async (_label, raw) => {
@@ -79,12 +79,12 @@ describe("cart store", () => {
     const store = await loadStore(
       memoryStorage({
         [KEY]: stored([
-          { productId: "prd_aster_vase", variantId: "sage", quantity: 1, price: 1 },
+          { productId: "prd_tumbler", variantId: "lagoon", quantity: 1, price: 1 },
         ]),
       }),
     );
     expect(store.getCartSnapshot()).toEqual([
-      { productId: "prd_aster_vase", variantId: "sage", quantity: 1 },
+      { productId: "prd_tumbler", variantId: "lagoon", quantity: 1 },
     ]);
   });
 
@@ -93,12 +93,12 @@ describe("cart store", () => {
       memoryStorage({
         [KEY]: stored([
           { productId: "prd_does_not_exist", variantId: null, quantity: 1 },
-          { productId: "prd_halden_lamp", variantId: "cream", quantity: 9 },
+          { productId: "prd_serving_bowl", variantId: "ash", quantity: 9 },
         ]),
       }),
     );
     expect(store.getCartSnapshot()).toEqual([
-      { productId: "prd_halden_lamp", variantId: "cream", quantity: 3 },
+      { productId: "prd_serving_bowl", variantId: "ash", quantity: 3 },
     ]);
   });
 
@@ -106,11 +106,11 @@ describe("cart store", () => {
     const storage = memoryStorage();
     const store = await loadStore(storage);
     store.setCartItems(() => [
-      { productId: "prd_pourover_set", variantId: null, quantity: 1 },
+      { productId: "prd_dinner_plate", variantId: "ash", quantity: 1 },
     ]);
     expect(JSON.parse(storage.getItem(KEY)!)).toEqual({
       version: 1,
-      items: [{ productId: "prd_pourover_set", variantId: null, quantity: 1 }],
+      items: [{ productId: "prd_dinner_plate", variantId: "ash", quantity: 1 }],
     });
   });
 
@@ -118,10 +118,10 @@ describe("cart store", () => {
     const store = await loadStore(blockedStorage);
     expect(store.getCartSnapshot()).toEqual([]);
     store.setCartItems(() => [
-      { productId: "prd_pourover_set", variantId: null, quantity: 2 },
+      { productId: "prd_dinner_plate", variantId: "ash", quantity: 2 },
     ]);
     expect(store.getCartSnapshot()).toEqual([
-      { productId: "prd_pourover_set", variantId: null, quantity: 2 },
+      { productId: "prd_dinner_plate", variantId: "ash", quantity: 2 },
     ]);
   });
 });

@@ -2,28 +2,28 @@ import { describe, expect, it } from "vitest";
 
 import { repriceCart } from "./reprice";
 
-const vase = { productId: "prd_aster_vase", variantId: "sage", quantity: 2 }; // ₦18,500
-const pourover = { productId: "prd_pourover_set", variantId: null, quantity: 1 }; // ₦32,000
+const vase = { productId: "prd_tumbler", variantId: "lagoon", quantity: 2 }; // tumbler ₦18,500
+const plate = { productId: "prd_dinner_plate", variantId: "ash", quantity: 1 }; // dinner plate ₦32,000
 
 describe("repriceCart", () => {
   it("prices lines from the catalogue in kobo", () => {
-    const result = repriceCart([vase, pourover], { enforceStock: true });
+    const result = repriceCart([vase, plate], { enforceStock: true });
     expect(result).toEqual({
       ok: true,
       items: [
         {
-          productId: "prd_aster_vase",
-          name: "Aster Ceramic Vase",
+          productId: "prd_tumbler",
+          name: "Tumbler, 240 ml",
           unitPrice: 1_850_000,
           quantity: 2,
-          variant: "sage",
+          variant: "lagoon",
         },
         {
-          productId: "prd_pourover_set",
-          name: "Slow Morning Pour-Over Set",
+          productId: "prd_dinner_plate",
+          name: "Dinner plate, 27 cm",
           unitPrice: 3_200_000,
           quantity: 1,
-          variant: null,
+          variant: "ash",
         },
       ],
       // ₦69,000 subtotal: under ₦75,000 so ₦3,500 shipping; VAT 7.5% = ₦5,175.
@@ -59,8 +59,8 @@ describe("repriceCart", () => {
     ["a missing variant", [{ ...vase, variantId: null }], "invalid_variant"],
     ["a made-up variant", [{ ...vase, variantId: "gold" }], "invalid_variant"],
     [
-      "a variant on a product without variants",
-      [{ ...pourover, variantId: "x" }],
+      "a glaze this piece doesn't come in",
+      [{ ...vase, variantId: "laterite" }],
       "invalid_variant",
     ],
     ["a zero quantity", [{ ...vase, quantity: 0 }], "invalid_quantity"],
@@ -73,31 +73,31 @@ describe("repriceCart", () => {
   });
 
   it("enforces stock at checkout but not when re-pricing a completed payment", () => {
-    const lamps = [{ productId: "prd_halden_lamp", variantId: "cream", quantity: 4 }]; // stock 3
-    const atCheckout = repriceCart(lamps, { enforceStock: true });
+    const bowls = [{ productId: "prd_serving_bowl", variantId: "ash", quantity: 4 }]; // serving bowl, stock 3
+    const atCheckout = repriceCart(bowls, { enforceStock: true });
     expect(!atCheckout.ok && atCheckout.error.code).toBe("out_of_stock");
     expect(!atCheckout.ok && atCheckout.error.message).toMatch(
-      /Only 3 of Halden Table Lamp/,
+      /Only 3 of Serving bowl, 28 cm/,
     );
 
     const soldOut = repriceCart(
-      [{ productId: "prd_copper_kettle", variantId: null, quantity: 1 }],
+      [{ productId: "prd_side_plate", variantId: "ash", quantity: 1 }],
       { enforceStock: true },
     );
     expect(!soldOut.ok && soldOut.error.message).toMatch(/sold out/);
 
-    expect(repriceCart(lamps, { enforceStock: false }).ok).toBe(true);
+    expect(repriceCart(bowls, { enforceStock: false }).ok).toBe(true);
   });
 
   it("caps an order at 6 different products", () => {
     const seven = [
-      "prd_aster_vase:sand",
-      "prd_aster_vase:sage",
-      "prd_aster_vase:charcoal",
-      "prd_linen_throw:oat",
-      "prd_linen_throw:clay",
-      "prd_linen_throw:slate",
-      "prd_pourover_set:",
+      "prd_tumbler:ash",
+      "prd_tumbler:lagoon",
+      "prd_tumbler:iron",
+      "prd_mug:iron",
+      "prd_mug:ash",
+      "prd_mug:lagoon",
+      "prd_carafe:lagoon",
     ].map((key) => {
       const [productId, variantId] = key.split(":");
       return { productId, variantId: variantId || null, quantity: 1 };

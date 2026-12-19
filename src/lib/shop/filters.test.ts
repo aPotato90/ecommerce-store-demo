@@ -18,10 +18,10 @@ describe("parseShopParams", () => {
 
   it("parses valid values", () => {
     expect(
-      parse("q=mug&category=kitchen&min=10000&max=60000&sort=price-asc&page=2"),
+      parse("q=mug&category=cups&min=10000&max=60000&sort=price-asc&page=2"),
     ).toEqual({
       q: "mug",
-      category: "kitchen",
+      category: "cups",
       minPrice: 10_000,
       maxPrice: 60_000,
       sort: "price-asc",
@@ -29,7 +29,8 @@ describe("parseShopParams", () => {
     });
   });
 
-  it("ignores or clamps invalid values", () => {
+  it("ignores or clamps invalid values (including the retired rating sort)", () => {
+    expect(parse("sort=rating").sort).toBe("featured");
     expect(parse("category=toys&sort=random&min=-5&max=9999999&page=abc")).toEqual({
       ...DEFAULT_FILTERS,
       maxPrice: 120_000,
@@ -41,7 +42,7 @@ describe("parseShopParams", () => {
   });
 
   it("round-trips through toShopSearchParams", () => {
-    const filters = parse("q=lamp&category=home&max=100000&sort=rating");
+    const filters = parse("q=vase&category=vases&max=100000&sort=price-desc");
     expect(parseShopParams(toShopSearchParams(filters))).toEqual(filters);
     expect(toShopSearchParams(DEFAULT_FILTERS).toString()).toBe("");
   });
@@ -49,16 +50,22 @@ describe("parseShopParams", () => {
 
 describe("filterProducts", () => {
   it("filters by category", () => {
-    const result = filterProducts(products, { ...DEFAULT_FILTERS, category: "desk" });
+    const result = filterProducts(products, { ...DEFAULT_FILTERS, category: "pouring" });
     expect(result).toHaveLength(4);
-    expect(result.every((p) => p.category === "desk")).toBe(true);
+    expect(result.every((p) => p.category === "pouring")).toBe(true);
   });
 
-  it("searches name, tagline and tags with every term", () => {
-    const names = filterProducts(products, { ...DEFAULT_FILTERS, q: "coffee glass" }).map(
-      (p) => p.name,
-    );
-    expect(names).toEqual(["Slow Morning Pour-Over Set"]);
+  it("searches name, tagline, tags and glaze names with every term", () => {
+    const names = filterProducts(products, {
+      ...DEFAULT_FILTERS,
+      q: "coffee filter",
+    }).map((p) => p.name);
+    expect(names).toEqual(["Pour-over dripper"]);
+    const laterite = filterProducts(products, { ...DEFAULT_FILTERS, q: "laterite" });
+    expect(laterite.length).toBeGreaterThan(0);
+    expect(
+      laterite.every((p) => p.variants.options.some((o) => o.id === "laterite")),
+    ).toBe(true);
   });
 
   it("filters by price range in naira (prices are kobo)", () => {
@@ -71,15 +78,13 @@ describe("filterProducts", () => {
     expect(result.every((p) => p.price >= 2_000_000 && p.price <= 4_000_000)).toBe(true);
   });
 
-  it("sorts by price and rating", () => {
+  it("sorts by price", () => {
     const asc = filterProducts(products, { ...DEFAULT_FILTERS, sort: "price-asc" });
     expect(asc.map((p) => p.price)).toEqual(
       [...asc.map((p) => p.price)].sort((a, b) => a - b),
     );
     const desc = filterProducts(products, { ...DEFAULT_FILTERS, sort: "price-desc" });
     expect(desc[0].price).toBe(Math.max(...products.map((p) => p.price)));
-    const rating = filterProducts(products, { ...DEFAULT_FILTERS, sort: "rating" });
-    expect(rating[0].rating).toBe(Math.max(...products.map((p) => p.rating)));
   });
 
   it("puts featured products first by default", () => {

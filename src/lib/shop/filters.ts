@@ -4,7 +4,6 @@ export const SORT_OPTIONS = [
   { value: "featured", label: "Featured" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
-  { value: "rating", label: "Top rated" },
 ] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number]["value"];
 
@@ -88,7 +87,13 @@ export function toShopSearchParams(filters: ShopFilters): URLSearchParams {
 
 function matchesQuery(product: Product, query: string) {
   if (!query) return true;
-  const haystack = [product.name, product.tagline, product.category, ...product.tags]
+  const haystack = [
+    product.name,
+    product.tagline,
+    product.category,
+    ...product.tags,
+    ...product.variants.options.map((option) => option.label),
+  ]
     .join(" ")
     .toLowerCase();
   return query
@@ -120,8 +125,6 @@ export function filterProducts(
       return result.sort((a, b) => a.price - b.price || byName(a, b));
     case "price-desc":
       return result.sort((a, b) => b.price - a.price || byName(a, b));
-    case "rating":
-      return result.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
     case "featured":
     default:
       // Featured first, then in-stock before sold out, otherwise catalogue order.

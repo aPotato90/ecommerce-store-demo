@@ -42,7 +42,7 @@ export function getVariant(
   variantId: string | null,
 ): VariantOption | undefined {
   if (!variantId) return undefined;
-  return product.variants?.options.find((option) => option.id === variantId);
+  return product.variants.options.find((option) => option.id === variantId);
 }
 
 /** The most a shopper may hold of one product line: stock-limited and capped per line. */
@@ -79,12 +79,10 @@ export function resolveCartItems(
     const product = byId.get(item.productId);
     if (!product) continue;
 
-    const hasVariants = Boolean(product.variants);
-    const variant = hasVariants
-      ? product.variants?.options.find((option) => option.id === item.variantId)
-      : undefined;
-    if (hasVariants && !variant) continue;
-    if (!hasVariants && item.variantId !== null) continue;
+    const variant = product.variants.options.find(
+      (option) => option.id === item.variantId,
+    );
+    if (!variant) continue;
 
     const maxQuantity = maxQuantityFor(product);
     if (maxQuantity < 1) continue;
