@@ -26,8 +26,8 @@ export function CartDrawer() {
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
       <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
-        <SheetHeader className="border-b">
-          <SheetTitle className="font-heading text-xl">Your cart</SheetTitle>
+        <SheetHeader>
+          <SheetTitle className="text-xl">Your cart</SheetTitle>
           <SheetDescription>
             {totals.itemCount === 0
               ? "Your cart is empty."
@@ -50,10 +50,10 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="border-b px-4 py-3">
+            <div className="bg-card px-4 py-3">
               <FreeShippingProgress subtotal={totals.subtotal} />
             </div>
-            <ul className="flex-1 divide-y overflow-y-auto px-4" aria-label="Cart items">
+            <ul className="flex-1 overflow-y-auto px-4" aria-label="Cart items">
               {totals.lines.map((line) => (
                 <CartLineItem
                   key={line.key}
@@ -64,7 +64,7 @@ export function CartDrawer() {
                 />
               ))}
             </ul>
-            <SheetFooter className="gap-3 border-t">
+            <SheetFooter className="gap-3 tone-bar-top">
               <CartSummary totals={totals} />
               <Button asChild size="lg" className="h-11 w-full text-base">
                 <Link href="/checkout" onClick={close}>

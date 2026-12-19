@@ -1,24 +1,20 @@
 import Link from "next/link";
-import { CompassIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-5 px-4 py-24 text-center">
-      <CompassIcon aria-hidden="true" className="size-12 text-primary" />
-      <h1 className="text-3xl font-semibold sm:text-4xl">
-        We couldn&apos;t find that page
-      </h1>
-      <p className="text-muted-foreground">
-        The product or page you&apos;re looking for doesn&apos;t exist in this demo store.
-        It may have been renamed, or the link might be mistyped.
+    <div className="wrap pt-16 pb-32 md:pt-24">
+      <h1 className="text-head max-w-[14ch]">We couldn&apos;t find that page</h1>
+      <p className="mt-6 max-w-[52ch] text-muted-foreground">
+        The piece or page you&apos;re looking for doesn&apos;t exist in this demo shop. It
+        may have been renamed, or the link might be mistyped.
       </p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button asChild size="lg">
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button asChild size="xl">
           <Link href="/shop">Browse the shop</Link>
         </Button>
-        <Button asChild size="lg" variant="outline">
+        <Button asChild size="xl" variant="secondary">
           <Link href="/">Back to home</Link>
         </Button>
       </div>

@@ -20,8 +20,8 @@ async function OrderDetail({ params }: { params: PageProps<"/orders/[id]">["para
 
 export default function OrderPage({ params }: PageProps<"/orders/[id]">) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="mb-6 text-3xl font-semibold sm:text-4xl">Order details</h1>
+    <div className="wrap max-w-5xl pt-8 pb-24 md:pt-14">
+      <h1 className="text-head mb-6">Order details</h1>
       <Suspense
         fallback={
           <div aria-busy="true" className="space-y-4">

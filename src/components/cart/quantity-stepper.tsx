@@ -31,7 +31,7 @@ export function QuantityStepper({
       role="group"
       aria-label={`Quantity of ${itemName}`}
       className={cn(
-        "inline-flex items-center rounded-lg border bg-background",
+        "inline-flex items-center justify-between bg-secondary text-secondary-foreground",
         className,
       )}
     >
@@ -48,7 +48,7 @@ export function QuantityStepper({
       <output
         aria-live="polite"
         className={cn(
-          "min-w-8 text-center font-medium tabular-nums",
+          "min-w-8 text-center font-medium",
           size === "sm" ? "text-sm" : "text-base",
         )}
       >

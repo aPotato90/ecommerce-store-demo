@@ -44,7 +44,7 @@ const EMPTY_CUSTOMER: CustomerInput = {
 };
 
 const selectClassName =
-  "h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30";
+  "h-11 w-full border border-input bg-transparent px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive dark:bg-input/30";
 
 export function CheckoutView() {
   const { lines, totals, hydrated } = useCart();
@@ -139,7 +139,7 @@ export function CheckoutView() {
 
   if (lines.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-16 text-center">
+      <div className="flex flex-col items-center gap-4 bg-card px-6 py-16 text-center">
         <ShoppingBagIcon aria-hidden="true" className="size-12 text-muted-foreground" />
         <div className="space-y-1">
           <h2 className="text-xl font-semibold">Your cart is empty</h2>
@@ -178,10 +178,7 @@ export function CheckoutView() {
         </p>
 
         {returnNotice && (
-          <div
-            role="status"
-            className="flex gap-3 rounded-xl border bg-muted/40 p-4 text-sm"
-          >
+          <div role="status" className="flex gap-3 bg-card p-4 text-sm">
             <InfoIcon aria-hidden="true" className="size-5 shrink-0 text-primary" />
             <div className="space-y-1">
               <p className="font-semibold">Payment not completed</p>
@@ -195,7 +192,7 @@ export function CheckoutView() {
             ref={errorRef}
             tabIndex={-1}
             role="alert"
-            className="flex gap-3 rounded-xl border border-destructive/50 bg-destructive/5 p-4 text-sm focus:outline-none"
+            className="flex gap-3 bg-destructive/10 p-4 text-sm focus:outline-none"
           >
             <TriangleAlertIcon
               aria-hidden="true"
@@ -209,7 +206,7 @@ export function CheckoutView() {
         )}
 
         <fieldset className="space-y-4">
-          <legend className="mb-4 font-heading text-xl font-semibold">
+          <legend className="text-lead mb-4 font-medium">
             Contact details{" "}
             <span className="font-sans text-sm font-normal text-muted-foreground">
               (fake demo data)
@@ -264,7 +261,7 @@ export function CheckoutView() {
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="mb-4 font-heading text-xl font-semibold">
+          <legend className="text-lead mb-4 font-medium">
             Delivery address{" "}
             <span className="font-sans text-sm font-normal text-muted-foreground">
               (fake demo data)
@@ -352,7 +349,7 @@ export function CheckoutView() {
 
       <section
         aria-labelledby="checkout-summary-heading"
-        className="space-y-4 rounded-xl border bg-card p-5 lg:sticky lg:top-24"
+        className="space-y-4 bg-card p-5 lg:sticky lg:top-24"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 id="checkout-summary-heading" className="text-xl font-semibold">
@@ -376,7 +373,7 @@ export function CheckoutView() {
             lineTotal: line.lineTotal,
           }))}
         />
-        <CartSummary totals={totals} className="border-t pt-4" />
+        <CartSummary totals={totals} className="tone-bar-top pt-5" />
       </section>
     </div>
   );

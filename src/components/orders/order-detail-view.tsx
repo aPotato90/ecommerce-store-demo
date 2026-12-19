@@ -132,7 +132,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
   }
   if (state.kind === "missing") {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-14 text-center">
+      <div className="flex flex-col items-center gap-4 bg-card px-6 py-14 text-center">
         <PackageXIcon aria-hidden="true" className="size-12 text-muted-foreground" />
         <div className="space-y-1">
           <h2 className="text-xl font-semibold">Order not found</h2>
@@ -157,7 +157,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-2xl font-semibold">
+          <h2 className="text-lead font-medium">
             Order <span className="font-mono text-xl">{shortReference(order.id)}</span>
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -168,7 +168,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
       </div>
 
       {order.status === "cancelled" ? (
-        <p className="rounded-xl border bg-muted/40 p-4 text-sm">
+        <p className="bg-card p-4 text-sm">
           This order was cancelled. In a real store the payment would now be refunded; in
           this demo no money moved in the first place.
         </p>
@@ -210,10 +210,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
-        <section
-          aria-labelledby="order-items-heading"
-          className="rounded-xl border bg-card p-5"
-        >
+        <section aria-labelledby="order-items-heading" className="bg-card p-5">
           <h3 id="order-items-heading" className="mb-2 font-sans text-base font-semibold">
             Items
           </h3>
@@ -228,7 +225,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
               lineTotal: item.unitPrice * item.quantity,
             }))}
           />
-          <dl className="mt-2 space-y-2 border-t pt-4 text-sm">
+          <dl className="mt-2 space-y-2 tone-bar-top pt-5 text-sm">
             <Amount label="Subtotal" value={order.amounts.subtotal} />
             <Amount
               label="Shipping"
@@ -243,7 +240,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
         <div className="space-y-6">
           <section
             aria-labelledby="order-customer-heading"
-            className="rounded-xl border bg-card p-5 text-sm"
+            className="bg-card p-5 text-sm"
           >
             <h3
               id="order-customer-heading"
@@ -268,7 +265,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
 
           <section
             aria-labelledby="order-actions-heading"
-            className="space-y-4 rounded-xl border bg-card p-5"
+            className="space-y-4 bg-card p-5"
           >
             <h3 id="order-actions-heading" className="font-sans text-base font-semibold">
               Manage order
@@ -285,7 +282,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
               </Button>
             )}
             {cancellable && confirmingCancel && (
-              <div className="space-y-3 rounded-lg border border-destructive/40 p-3">
+              <div className="space-y-3 border-destructive/40 bg-card p-3">
                 <p
                   ref={confirmRef}
                   tabIndex={-1}
@@ -320,7 +317,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
               </p>
             )}
 
-            <div className="space-y-2 border-t pt-4">
+            <div className="space-y-2 tone-bar-top pt-5">
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Demo only
               </p>
@@ -373,11 +370,11 @@ function Amount({
     <div
       className={cn(
         "flex justify-between",
-        strong && "border-t pt-2 text-base font-semibold",
+        strong && "tone-bar-top pt-3 text-base font-semibold",
       )}
     >
       <dt className={strong ? undefined : "text-muted-foreground"}>{label}</dt>
-      <dd className="tabular-nums">{display ?? formatPrice(value)}</dd>
+      <dd>{display ?? formatPrice(value)}</dd>
     </div>
   );
 }
@@ -401,10 +398,7 @@ function Notice({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      role={tone === "error" ? "alert" : undefined}
-      className="flex gap-3 rounded-xl border bg-card p-4"
-    >
+    <div role={tone === "error" ? "alert" : undefined} className="flex gap-3 bg-card p-4">
       <TriangleAlertIcon
         aria-hidden="true"
         className={tone === "error" ? "size-5 text-destructive" : "size-5 text-primary"}

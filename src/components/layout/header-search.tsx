@@ -34,7 +34,7 @@ export function HeaderSearch({
         placeholder="Search products"
         autoComplete="off"
         maxLength={80}
-        className="h-9 pl-9"
+        className="h-11 pl-9"
       />
     </Form>
   );

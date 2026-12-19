@@ -7,22 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -39,92 +25,83 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-success: var(--success);
+  --color-surface: var(--surface);
+  --color-surface-ink: var(--surface-ink);
+  --color-surface-muted: var(--surface-muted);
+  --color-field: var(--field);
+  --color-field-ink: var(--field-ink);
+  --color-field-muted: var(--field-muted);
+  /* Square corners everywhere, decided once. Fully round stays for counters. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
 }
 
 /*
- * Kestrel & Co. palette: warm neutrals with a rust accent.
- * Text/background pairs are chosen to meet WCAG AA (4.5:1) in both themes.
+ * Kestrel & Co. (fictional): a low-chroma stone ground, a near-black green ink and one accent,
+ * Lagoon, for actions. Surfaces differ by a step in tone, not by lines or shadows.
+ * Every text pair meets WCAG AA in both themes.
  */
 :root {
-  --background: oklch(0.985 0.006 75);
-  --foreground: oklch(0.22 0.015 50);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.015 50);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.015 50);
-  --primary: oklch(0.48 0.13 40);
-  --primary-foreground: oklch(0.985 0.006 75);
-  --secondary: oklch(0.945 0.014 75);
-  --secondary-foreground: oklch(0.24 0.02 50);
-  --muted: oklch(0.955 0.01 75);
-  --muted-foreground: oklch(0.46 0.015 55);
-  --accent: oklch(0.93 0.025 60);
-  --accent-foreground: oklch(0.3 0.05 45);
-  --destructive: oklch(0.52 0.2 27);
-  --success: oklch(0.48 0.11 150);
-  --border: oklch(0.885 0.012 70);
-  --input: oklch(0.76 0.015 70);
-  --ring: oklch(0.48 0.13 40);
-  --chart-1: oklch(0.48 0.13 40);
-  --chart-2: oklch(0.6 0.08 150);
-  --chart-3: oklch(0.55 0.06 240);
-  --chart-4: oklch(0.7 0.1 80);
-  --chart-5: oklch(0.4 0.03 50);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.97 0.008 75);
-  --sidebar-foreground: oklch(0.22 0.015 50);
-  --sidebar-primary: oklch(0.48 0.13 40);
-  --sidebar-primary-foreground: oklch(0.985 0.006 75);
-  --sidebar-accent: oklch(0.93 0.025 60);
-  --sidebar-accent-foreground: oklch(0.3 0.05 45);
-  --sidebar-border: oklch(0.885 0.012 70);
-  --sidebar-ring: oklch(0.48 0.13 40);
+  --background: #edede9;
+  --foreground: #161a19;
+  --card: #e4e3df;
+  --card-foreground: #161a19;
+  --popover: #f6f6f3;
+  --popover-foreground: #161a19;
+  --primary: #2f5c55;
+  --primary-foreground: #f2f1ee;
+  --secondary: #dedcd7;
+  --secondary-foreground: #161a19;
+  --muted: #e4e3df;
+  --muted-foreground: #4f5653;
+  --accent: #dedcd7;
+  --accent-foreground: #161a19;
+  --destructive: #a3341f;
+  --success: #2a6a45;
+  --border: #d3d2cc;
+  --input: #7b807c;
+  --ring: #161a19;
+  /* The studio backdrop of every still and of the 3D canvas, in both themes. */
+  --surface: #dfdcd6;
+  --surface-ink: #161a19;
+  --surface-muted: #4f5653;
+  --field: #161a19;
+  --field-ink: #e9e9e5;
+  --field-muted: #a9aeab;
+  --radius: 0rem;
+  --margin: clamp(1rem, 2.2vw, 2rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .dark {
-  --background: oklch(0.17 0.01 55);
-  --foreground: oklch(0.95 0.008 75);
-  --card: oklch(0.21 0.012 55);
-  --card-foreground: oklch(0.95 0.008 75);
-  --popover: oklch(0.21 0.012 55);
-  --popover-foreground: oklch(0.95 0.008 75);
-  --primary: oklch(0.76 0.13 55);
-  --primary-foreground: oklch(0.18 0.02 45);
-  --secondary: oklch(0.27 0.012 55);
-  --secondary-foreground: oklch(0.95 0.008 75);
-  --muted: oklch(0.245 0.01 55);
-  --muted-foreground: oklch(0.74 0.015 70);
-  --accent: oklch(0.3 0.03 50);
-  --accent-foreground: oklch(0.95 0.008 75);
-  --destructive: oklch(0.72 0.17 25);
-  --success: oklch(0.75 0.12 150);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 28%);
-  --ring: oklch(0.76 0.13 55);
-  --chart-1: oklch(0.76 0.13 55);
-  --chart-2: oklch(0.7 0.1 150);
-  --chart-3: oklch(0.68 0.08 240);
-  --chart-4: oklch(0.8 0.1 80);
-  --chart-5: oklch(0.6 0.03 50);
-  --sidebar: oklch(0.21 0.012 55);
-  --sidebar-foreground: oklch(0.95 0.008 75);
-  --sidebar-primary: oklch(0.76 0.13 55);
-  --sidebar-primary-foreground: oklch(0.18 0.02 45);
-  --sidebar-accent: oklch(0.3 0.03 50);
-  --sidebar-accent-foreground: oklch(0.95 0.008 75);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.76 0.13 55);
-}
-
-@theme inline {
-  --color-success: var(--success);
+  --background: #121514;
+  --foreground: #e8e8e4;
+  --card: #1c201f;
+  --card-foreground: #e8e8e4;
+  --popover: #1f2322;
+  --popover-foreground: #e8e8e4;
+  --primary: #8fc2b5;
+  --primary-foreground: #0f1a18;
+  --secondary: #262b2a;
+  --secondary-foreground: #e8e8e4;
+  --muted: #1c201f;
+  --muted-foreground: #a3a8a5;
+  --accent: #262b2a;
+  --accent-foreground: #e8e8e4;
+  --destructive: #f08a76;
+  --success: #7fcf9f;
+  --border: #2e3433;
+  --input: #737a77;
+  --ring: #e8e8e4;
+  --field: #1c201f;
+  --field-ink: #e8e8e4;
+  --field-muted: #a3a8a5;
 }
 
 @layer base {
@@ -137,12 +114,25 @@
   }
   body {
     @apply bg-background text-foreground;
-    text-rendering: optimizeLegibility;
+    font-size: var(--step-body);
+    line-height: 1.5;
+    font-kerning: normal;
+    /* Proportional figures: this face's tabular figures space out commas and points. */
+    font-variant-numeric: proportional-nums lining-nums;
   }
   h1,
   h2,
   h3 {
-    @apply font-heading tracking-tight text-balance;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 0.07em;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -153,6 +143,69 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+:root {
+  /* Five sizes, far apart. */
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-display: clamp(2.75rem, 0.8rem + 4.8vw, 5.75rem);
+}
+
+@layer components {
+  .wrap {
+    padding-inline: var(--margin);
+  }
+  .text-display {
+    font-size: var(--step-display);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-left: -0.04em;
+  }
+  .text-head {
+    font-size: var(--step-head);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .text-lead {
+    font-size: var(--step-lead);
+    line-height: 1.35;
+  }
+  .text-step-small {
+    font-size: var(--step-small);
+    line-height: 1.45;
+  }
+  .section-gap {
+    padding-top: clamp(4.5rem, 3rem + 7vw, 13rem);
+  }
+  .press {
+    transition: transform 160ms var(--ease-out);
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* A 4px tone bar: the only "line" the design uses, between rows. A utility, so variants work
+   ([&>li+li]:tone-bar-top). */
+@utility tone-bar-top {
+  background-image: linear-gradient(
+    var(--bar, var(--surface)),
+    var(--bar, var(--surface))
+  );
+  background-size: 100% 4px;
+  background-position: top;
+  background-repeat: no-repeat;
+}
+
+.dark {
+  --bar: var(--secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {

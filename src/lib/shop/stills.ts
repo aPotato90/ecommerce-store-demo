@@ -33,6 +33,28 @@ export function stillsFor(
   ];
 }
 
+/** The glaze test tile renders (320×400). */
+export function tilePath(glaze: GlazeId): string {
+  return `/stills/tile-${glaze}.jpg`;
+}
+
 export function defaultGlaze(product: Product): GlazeId {
   return product.variants.options[0].id;
 }
+
+/** Plates and bowls are shot from higher up so their faces show (stills and 3D alike). */
+export function usesFlatFraming(product: Pick<Product, "category" | "model">): boolean {
+  return (
+    product.category === "bowls" &&
+    product.model.parts.some((part) => part.type === "vessel" && part.flat === true)
+  );
+}
+
+/** Camera framing shared by `scripts/render-stills.mjs` and the live viewer. */
+export const FRAMING = {
+  fov: 26,
+  yaw: -0.35,
+  piece: { fill: 0.72, elevation: 12, topElevation: 42 },
+  flat: { fill: 0.9, elevation: 38, topElevation: 70 },
+  wheel: { fill: 0.8, elevation: 10, topElevation: 42 },
+} as const;

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBagIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +21,7 @@ export function CartView() {
         <div className="space-y-4">
           {Array.from({ length: 2 }, (_, i) => (
             <div key={i} className="flex gap-4">
-              <Skeleton className="size-28 shrink-0" />
+              <Skeleton className="aspect-[4/5] w-28 shrink-0 bg-surface" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-1/2" />
                 <Skeleton className="h-3 w-1/4" />
@@ -39,12 +38,12 @@ export function CartView() {
 
   if (lines.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-16 text-center">
-        <ShoppingBagIcon aria-hidden="true" className="size-12 text-muted-foreground" />
+      <div className="flex flex-col items-center gap-4 bg-card px-6 py-16 text-center">
         <div className="space-y-1">
-          <h2 className="text-xl font-semibold">Your cart is empty</h2>
+          <h2 className="text-lead">Your cart is empty</h2>
           <p className="text-muted-foreground">
-            Find something you love in the shop. Your cart is saved on this device.
+            Sixteen fictional pieces are waiting in the shop. Your cart is saved on this
+            device.
           </p>
         </div>
         <Button asChild size="lg">
@@ -60,30 +59,27 @@ export function CartView() {
         <h2 id="cart-items-heading" className="sr-only">
           Items ({pluralize(totals.itemCount, "item")})
         </h2>
-        <ul className="divide-y border-y">
+        <ul>
           {totals.lines.map((line) => (
             <CartLineItem key={line.key} line={line} lineTotal={line.lineTotal} />
           ))}
         </ul>
-        <Link
-          href="/shop"
-          className="mt-4 inline-block rounded-sm text-sm font-medium text-primary hover:underline"
-        >
+        <Link href="/shop" className="mt-4 inline-flex min-h-11 items-center underline">
           ← Continue shopping
         </Link>
       </section>
 
       <section
         aria-labelledby="summary-heading"
-        className="space-y-5 rounded-xl border bg-card p-5 lg:sticky lg:top-24"
+        className="space-y-5 bg-card p-5 lg:sticky lg:top-24"
       >
-        <h2 id="summary-heading" className="text-xl font-semibold">
+        <h2 id="summary-heading" className="text-lead">
           Order summary
         </h2>
         <FreeShippingProgress subtotal={totals.subtotal} />
         <CartSummary totals={totals} />
         <CheckoutButton />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-step-small text-muted-foreground">
           Prices are re-checked on the server at checkout. This is a demo: no real orders
           are placed and no real payments are taken.
         </p>

@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "Kestrel & Co.",
   shortName: "Kestrel",
   description:
-    "Kestrel & Co. is a fictional homeware and outdoor goods shop: a portfolio demo of a full-stack Next.js storefront with Paystack test-mode checkout in Nigerian naira.",
+    "Kestrel & Co. is a fictional stoneware studio: a portfolio demo of a full-stack Next.js shop with interactive 3D pieces and Paystack test-mode checkout in Nigerian naira.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   portfolioUrl: process.env.NEXT_PUBLIC_PORTFOLIO_URL || "https://example.com",
   author: "Emmanuel Kelvin",
@@ -12,8 +12,8 @@ export const siteConfig = {
 
 export const mainNav = [
   { href: "/shop", label: "Shop all" },
-  { href: "/shop?category=home", label: "Home" },
-  { href: "/shop?category=kitchen", label: "Kitchen" },
-  { href: "/shop?category=desk", label: "Desk" },
-  { href: "/shop?category=outdoor", label: "Outdoor" },
+  { href: "/shop?category=cups", label: "Cups" },
+  { href: "/shop?category=bowls", label: "Bowls & plates" },
+  { href: "/shop?category=pouring", label: "Pouring" },
+  { href: "/shop?category=vases", label: "Vases & jars" },
 ] as const;

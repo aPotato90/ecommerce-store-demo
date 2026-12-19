@@ -10,14 +10,14 @@ export function CartSummary({
   className?: string;
 }) {
   return (
-    <dl className={cn("space-y-2 text-sm", className)}>
+    <dl className={cn("space-y-2", className)}>
       <div className="flex justify-between">
         <dt className="text-muted-foreground">Subtotal</dt>
-        <dd className="tabular-nums">{formatPrice(totals.subtotal)}</dd>
+        <dd>{formatPrice(totals.subtotal)}</dd>
       </div>
       <div className="flex justify-between">
         <dt className="text-muted-foreground">Shipping</dt>
-        <dd className="tabular-nums">
+        <dd>
           {totals.shipping === 0 && totals.itemCount > 0
             ? "Free"
             : formatPrice(totals.shipping)}
@@ -25,11 +25,11 @@ export function CartSummary({
       </div>
       <div className="flex justify-between">
         <dt className="text-muted-foreground">VAT (7.5%)</dt>
-        <dd className="tabular-nums">{formatPrice(totals.tax)}</dd>
+        <dd>{formatPrice(totals.tax)}</dd>
       </div>
-      <div className="flex justify-between border-t pt-2 text-base font-semibold">
+      <div className="flex justify-between tone-bar-top pt-3 text-base font-semibold">
         <dt>Total</dt>
-        <dd className="tabular-nums">{formatPrice(totals.total)}</dd>
+        <dd>{formatPrice(totals.total)}</dd>
       </div>
     </dl>
   );

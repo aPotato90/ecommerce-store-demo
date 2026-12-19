@@ -1,85 +1,100 @@
 import Link from "next/link";
 
+import { photoIsPresent } from "@/components/photo-slot";
+import { STUDIO_PHOTO_LIST } from "@/data/photos";
 import { mainNav, siteConfig } from "@/lib/site";
 
-import { KestrelMark } from "./logo";
+const linkClass =
+  "inline-flex min-h-11 items-center text-surface-muted transition-colors duration-150 hover:text-surface-ink hover:underline";
 
 export function SiteFooter() {
+  const credited = STUDIO_PHOTO_LIST.filter(
+    (photo) => photo.credit && photoIsPresent(photo),
+  );
   return (
-    <footer className="mt-auto border-t bg-muted/40">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
-        <div className="space-y-3">
-          <p className="flex items-center gap-2 font-heading text-lg font-semibold">
-            <KestrelMark className="size-6" /> {siteConfig.name}
-          </p>
-          <p className="max-w-xs text-sm text-muted-foreground">
-            Thoughtfully made goods for home, kitchen, desk and the outdoors. A fictional
-            brand for a portfolio project.
+    <footer className="mt-auto bg-surface pt-16 text-surface-ink [--ring:var(--surface-ink)]">
+      <div className="wrap grid gap-10 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <p className="text-lead max-w-sm">
+            A fictional stoneware studio, made up for a portfolio project. Small firings,
+            four glazes, sixteen pieces.
           </p>
         </div>
-        <nav aria-label="Footer">
-          <h2 className="mb-3 font-sans text-sm font-semibold">Shop</h2>
-          <ul className="grid grid-cols-2 gap-2 text-sm">
+        <nav aria-label="Footer" className="md:col-span-4">
+          <h2 className="font-semibold">Shop</h2>
+          <ul className="mt-2 grid grid-cols-2 gap-x-6">
             {mainNav.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="rounded-sm text-muted-foreground hover:text-foreground hover:underline"
-                >
+                <Link href={item.href} className={linkClass}>
                   {item.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link
-                href="/orders"
-                className="rounded-sm text-muted-foreground hover:text-foreground hover:underline"
-              >
+              <Link href="/orders" className={linkClass}>
                 Your orders
               </Link>
             </li>
             <li>
-              <Link
-                href="/cart"
-                className="rounded-sm text-muted-foreground hover:text-foreground hover:underline"
-              >
+              <Link href="/cart" className={linkClass}>
                 Cart
               </Link>
             </li>
           </ul>
         </nav>
-        <div className="space-y-2 text-sm">
-          <h2 className="font-sans text-sm font-semibold">About this demo</h2>
-          <p className="text-muted-foreground">
-            Questions? Write to{" "}
-            <a
-              href={`mailto:${siteConfig.supportEmail}`}
-              className="rounded-sm underline underline-offset-4 hover:text-foreground"
-            >
-              {siteConfig.supportEmail}
-            </a>{" "}
-            (not monitored).
-          </p>
-          <p className="text-muted-foreground">
+        <div className="md:col-span-3">
+          <h2 className="font-semibold">About this demo</h2>
+          <p className="mt-3 text-surface-muted">
             Built by{" "}
             <a
               href={siteConfig.portfolioUrl}
-              className="rounded-sm font-medium text-foreground underline underline-offset-4"
+              className="font-medium text-surface-ink underline"
               target="_blank"
               rel="noreferrer"
             >
               {siteConfig.author}
               <span className="sr-only"> (portfolio, opens in a new tab)</span>
             </a>
+            . Mail to{" "}
+            <a href={`mailto:${siteConfig.supportEmail}`} className="underline">
+              {siteConfig.supportEmail}
+            </a>{" "}
+            is not read.
+          </p>
+          <p className="mt-3 text-surface-muted">
+            Product pictures are rendered in code.{" "}
+            {credited.length > 0 ? (
+              <>
+                Studio photos by{" "}
+                {credited.map((photo, index) => (
+                  <span key={photo.id}>
+                    {index > 0 && (index === credited.length - 1 ? " and " : ", ")}
+                    <a href={photo.credit!.url} className="underline">
+                      {photo.credit!.photographer}
+                    </a>{" "}
+                    on {photo.credit!.source}
+                  </span>
+                ))}
+                .
+              </>
+            ) : (
+              "Studio photos are placeholders for now."
+            )}
           </p>
         </div>
       </div>
-      <div className="border-t">
-        <p className="mx-auto max-w-7xl px-4 py-4 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">
-          <strong className="font-semibold text-foreground">
-            {siteConfig.disclaimer}
-          </strong>{" "}
-          Brand, products and reviews are fictional. &copy; {siteConfig.name}
+      <div className="wrap mt-16 pb-6">
+        <p className="text-step-small">
+          <strong className="font-semibold">{siteConfig.disclaimer}</strong>{" "}
+          <span className="text-surface-muted">
+            Brand, pieces, people and story are fictional.
+          </span>
+        </p>
+        <p
+          aria-hidden="true"
+          className="mt-6 text-[clamp(2.75rem,13.2vw,15rem)] leading-[0.8] font-semibold tracking-[-0.06em] whitespace-nowrap"
+        >
+          Kestrel &amp; Co.
         </p>
       </div>
     </footer>

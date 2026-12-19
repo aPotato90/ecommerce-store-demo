@@ -76,7 +76,7 @@ export function OrdersView() {
 
   if (state.orders.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-14 text-center">
+      <div className="flex flex-col items-center gap-4 bg-card px-6 py-14 text-center">
         <PackageIcon aria-hidden="true" className="size-12 text-muted-foreground" />
         <div className="space-y-1">
           <h2 className="text-xl font-semibold">No orders yet</h2>
@@ -97,7 +97,7 @@ export function OrdersView() {
         <li key={order.id}>
           <Link
             href={`/orders/${order.id}`}
-            className="block rounded-xl border bg-card p-4 transition-shadow hover:shadow-md"
+            className="block bg-card p-4 transition-shadow hover:shadow-md"
           >
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold">
@@ -131,10 +131,7 @@ function Notice({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      role={tone === "error" ? "alert" : undefined}
-      className="flex gap-3 rounded-xl border bg-card p-4"
-    >
+    <div role={tone === "error" ? "alert" : undefined} className="flex gap-3 bg-card p-4">
       <TriangleAlertIcon
         aria-hidden="true"
         className={tone === "error" ? "size-5 text-destructive" : "size-5 text-primary"}

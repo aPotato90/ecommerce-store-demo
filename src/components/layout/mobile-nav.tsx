@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { MenuIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -24,31 +22,31 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="md:hidden"
-          aria-label="Open menu"
+        <button
+          type="button"
+          className="press inline-flex min-h-11 items-center px-2 font-medium hover:underline lg:hidden"
         >
-          <MenuIcon aria-hidden="true" />
-        </Button>
+          Menu
+        </button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[85%] max-w-xs">
-        <SheetHeader className="border-b">
-          <SheetTitle className="font-heading text-lg">{siteConfig.name}</SheetTitle>
-          <SheetDescription>Browse the demo catalogue.</SheetDescription>
+      <SheetContent side="right" className="w-[88%] max-w-sm">
+        <SheetHeader>
+          <SheetTitle className="text-lg">{siteConfig.name}</SheetTitle>
+          <SheetDescription>
+            Browse the demo catalogue of fictional pieces.
+          </SheetDescription>
         </SheetHeader>
         <div className="px-4">
           <HeaderSearch id="mobile-search" onSubmit={close} />
         </div>
         <nav aria-label="Mobile">
-          <ul className="flex flex-col px-2">
+          <ul className="flex flex-col px-2 pt-2">
             {mainNav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   onClick={close}
-                  className="flex rounded-md px-3 py-3 text-base font-medium hover:bg-muted"
+                  className="text-lead flex min-h-12 items-center px-3 hover:bg-muted"
                 >
                   {item.label}
                 </Link>
@@ -58,7 +56,7 @@ export function MobileNav() {
               <Link
                 href="/orders"
                 onClick={close}
-                className="flex rounded-md px-3 py-3 text-base font-medium hover:bg-muted"
+                className="text-lead flex min-h-12 items-center px-3 hover:bg-muted"
               >
                 Your orders
               </Link>
@@ -67,14 +65,14 @@ export function MobileNav() {
               <Link
                 href="/cart"
                 onClick={close}
-                className="flex rounded-md px-3 py-3 text-base font-medium hover:bg-muted"
+                className="text-lead flex min-h-12 items-center px-3 hover:bg-muted"
               >
                 Cart
               </Link>
             </li>
           </ul>
         </nav>
-        <p className="mt-auto p-4 text-xs text-muted-foreground">
+        <p className="text-step-small mt-auto p-4 text-muted-foreground">
           {siteConfig.disclaimer}
         </p>
       </SheetContent>

@@ -1,5 +1,3 @@
-import { TruckIcon } from "lucide-react";
-
 import { formatPrice } from "@/lib/format";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shop/pricing";
 
@@ -13,10 +11,7 @@ export function FreeShippingProgress({ subtotal }: { subtotal: number }) {
 
   return (
     <div className="space-y-2">
-      <p className="flex items-center gap-2 text-sm">
-        <TruckIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
-        <span>{label}</span>
-      </p>
+      <p className="text-step-small">{label}</p>
       <div
         role="progressbar"
         aria-label="Progress towards free shipping"
@@ -24,10 +19,10 @@ export function FreeShippingProgress({ subtotal }: { subtotal: number }) {
         aria-valuemax={100}
         aria-valuenow={percent}
         aria-valuetext={label}
-        className="h-2 overflow-hidden rounded-full bg-muted"
+        className="h-1 overflow-hidden bg-surface dark:bg-secondary"
       >
         <div
-          className="h-full rounded-full bg-primary transition-[width] duration-500"
+          className="h-full bg-primary transition-[width] duration-300 ease-(--ease-out)"
           style={{ width: `${percent}%` }}
         />
       </div>

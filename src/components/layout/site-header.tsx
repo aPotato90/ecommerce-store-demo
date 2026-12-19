@@ -1,29 +1,24 @@
 import Link from "next/link";
-import { SearchIcon } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
 
 import { mainNav } from "@/lib/site";
 
 import { CartButton } from "./cart-button";
-import { HeaderSearch } from "./header-search";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
-        <MobileNav />
+    <header className="sticky top-0 z-40 bg-background">
+      <div className="wrap flex h-16 items-center gap-1 sm:gap-3">
         <Logo />
-        <nav aria-label="Main" className="ml-6 hidden md:block">
+        <nav aria-label="Main" className="ml-8 hidden lg:block">
           <ul className="flex items-center gap-1">
-            {mainNav.map((item) => (
+            {mainNav.slice(1).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="inline-flex min-h-11 items-center px-3 text-muted-foreground transition-colors duration-150 hover:text-foreground"
                 >
                   {item.label}
                 </Link>
@@ -31,18 +26,16 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-1">
-          <HeaderSearch
-            id="header-search"
-            className="mr-1 hidden w-56 lg:block xl:w-64"
-          />
-          <Button asChild variant="ghost" size="icon-lg" className="lg:hidden">
-            <Link href="/shop#shop-search" aria-label="Search products">
-              <SearchIcon aria-hidden="true" />
-            </Link>
-          </Button>
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <Link
+            href="/shop#shop-search"
+            className="hidden min-h-11 items-center px-2 font-medium hover:underline sm:inline-flex"
+          >
+            Search
+          </Link>
           <ThemeToggle />
           <CartButton />
+          <MobileNav />
         </div>
       </div>
     </header>

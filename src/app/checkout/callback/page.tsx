@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 
 export default function CheckoutCallbackPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">Payment</h1>
+    <div className="wrap max-w-5xl pt-8 pb-24 md:pt-14">
+      <h1 className="text-head mb-8">Payment</h1>
       <Suspense
         fallback={
           <div aria-busy="true" className="space-y-3">

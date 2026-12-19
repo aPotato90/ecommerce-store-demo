@@ -4,6 +4,7 @@ import { products } from "@/data/products";
 
 import {
   DEFAULT_FILTERS,
+  PAGE_SIZE,
   filterProducts,
   parseShopParams,
   toShopSearchParams,
@@ -18,10 +19,11 @@ describe("parseShopParams", () => {
 
   it("parses valid values", () => {
     expect(
-      parse("q=mug&category=cups&min=10000&max=60000&sort=price-asc&page=2"),
+      parse("q=mug&category=cups&glaze=iron&min=10000&max=60000&sort=price-asc&page=2"),
     ).toEqual({
       q: "mug",
       category: "cups",
+      glaze: "iron",
       minPrice: 10_000,
       maxPrice: 60_000,
       sort: "price-asc",
@@ -31,6 +33,7 @@ describe("parseShopParams", () => {
 
   it("ignores or clamps invalid values (including the retired rating sort)", () => {
     expect(parse("sort=rating").sort).toBe("featured");
+    expect(parse("glaze=celadon").glaze).toBeNull();
     expect(parse("category=toys&sort=random&min=-5&max=9999999&page=abc")).toEqual({
       ...DEFAULT_FILTERS,
       maxPrice: 120_000,
@@ -42,7 +45,9 @@ describe("parseShopParams", () => {
   });
 
   it("round-trips through toShopSearchParams", () => {
-    const filters = parse("q=vase&category=vases&max=100000&sort=price-desc");
+    const filters = parse(
+      "q=vase&category=vases&glaze=laterite&max=100000&sort=price-desc",
+    );
     expect(parseShopParams(toShopSearchParams(filters))).toEqual(filters);
     expect(toShopSearchParams(DEFAULT_FILTERS).toString()).toBe("");
   });
@@ -91,6 +96,29 @@ describe("filterProducts", () => {
     const result = filterProducts(products, DEFAULT_FILTERS);
     const featuredCount = products.filter((p) => p.featured).length;
     expect(result.slice(0, featuredCount).every((p) => p.featured)).toBe(true);
+  });
+
+  it("filters by glaze, alone and with a category", () => {
+    const laterite = filterProducts(products, { ...DEFAULT_FILTERS, glaze: "laterite" });
+    expect(laterite.length).toBeGreaterThan(0);
+    expect(laterite.length).toBeLessThan(products.length);
+    for (const product of laterite) {
+      expect(product.variants.options.map((option) => option.id)).toContain("laterite");
+    }
+    const lateriteVases = filterProducts(products, {
+      ...DEFAULT_FILTERS,
+      category: "vases",
+      glaze: "laterite",
+    });
+    expect(lateriteVases.map((product) => product.slug).sort()).toEqual([
+      "bud-vase-14",
+      "lidded-jar-1-2-litres",
+    ]);
+  });
+
+  it("fits the whole catalogue on one page of 12 plus one load-more", () => {
+    expect(PAGE_SIZE).toBe(12);
+    expect(Math.ceil(products.length / PAGE_SIZE)).toBe(2);
   });
 
   it("does not mutate the input array", () => {

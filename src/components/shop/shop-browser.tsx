@@ -1,12 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  PackageSearchIcon,
-  SearchIcon,
-  SlidersHorizontalIcon,
-  XIcon,
-} from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { ProductCard } from "@/components/product/product-card";
@@ -35,7 +30,14 @@ import {
   type ShopFilters,
   type SortOption,
 } from "@/lib/shop/filters";
-import { CATEGORIES, CATEGORY_LABELS, type Category } from "@/lib/shop/types";
+import { GLAZES } from "@/lib/shop/glazes";
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  GLAZE_IDS,
+  type Category,
+  type GlazeId,
+} from "@/lib/shop/types";
 import { cn } from "@/lib/utils";
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -123,11 +125,13 @@ export function ShopBrowser() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilterCount =
     Number(filters.category !== null) +
+    Number(filters.glaze !== null) +
     Number(filters.minPrice !== PRICE_FLOOR || filters.maxPrice !== PRICE_CEILING);
 
   const hasActiveFilters =
     filters.q !== "" ||
     filters.category !== null ||
+    filters.glaze !== null ||
     filters.minPrice !== PRICE_FLOOR ||
     filters.maxPrice !== PRICE_CEILING;
 
@@ -136,8 +140,16 @@ export function ShopBrowser() {
     navigate({ ...DEFAULT_FILTERS, sort: filters.sort });
   }
 
+  const chip = (active: boolean) =>
+    cn(
+      "press inline-flex min-h-11 items-center gap-2 px-4 text-base transition-colors duration-150",
+      active
+        ? "bg-foreground text-background"
+        : "bg-secondary text-secondary-foreground hover:bg-foreground/10",
+    );
+
   return (
-    <div className="space-y-6">
+    <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1 space-y-1.5">
           <Label htmlFor="shop-search">Search</Label>
@@ -153,23 +165,20 @@ export function ShopBrowser() {
               value={draft}
               maxLength={80}
               onChange={(event) => onSearchChange(event.target.value)}
-              placeholder="Try “linen”, “coffee” or “camping”"
+              placeholder="Try “carafe”, “coffee” or “lagoon”"
               autoComplete="off"
-              className="h-10 pl-9"
+              className="pl-9"
             />
           </div>
         </div>
         <div className="flex items-end gap-3">
-          <div className="flex-1 space-y-1.5 sm:w-52 sm:flex-none">
+          <div className="flex-1 space-y-1.5 sm:w-56 sm:flex-none">
             <Label htmlFor="shop-sort">Sort by</Label>
             <Select
               value={filters.sort}
               onValueChange={(value) => navigate({ sort: value as SortOption })}
             >
-              <SelectTrigger
-                id="shop-sort"
-                className="h-10 w-full data-[size=default]:h-10"
-              >
+              <SelectTrigger id="shop-sort" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -183,151 +192,174 @@ export function ShopBrowser() {
           </div>
           <Button
             type="button"
-            variant="outline"
-            className="h-10 lg:hidden"
+            variant="secondary"
+            size="lg"
+            className="lg:hidden"
             aria-expanded={filtersOpen}
             aria-controls="shop-filters"
             onClick={() => setFiltersOpen((open) => !open)}
           >
-            <SlidersHorizontalIcon aria-hidden="true" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
-                {activeFilterCount}
-                <span className="sr-only"> active</span>
+              <span>
+                ({activeFilterCount}
+                <span className="sr-only"> active</span>)
               </span>
             )}
           </Button>
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-        <aside
-          id="shop-filters"
-          aria-label="Filters"
-          className={cn(
-            "space-y-6 rounded-xl border p-4 lg:sticky lg:top-24 lg:block lg:self-start lg:border-0 lg:p-0",
-            !filtersOpen && "hidden",
-          )}
-        >
-          <fieldset className="space-y-3">
-            <legend className="mb-3 text-sm font-semibold">Category</legend>
-            <div className="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
-              {[null, ...CATEGORIES].map((category: Category | null) => {
-                const active = filters.category === category;
-                return (
-                  <Button
-                    key={category ?? "all"}
-                    type="button"
-                    variant={active ? "default" : "outline"}
-                    aria-pressed={active}
-                    onClick={() => navigate({ category })}
-                    className="h-9 lg:justify-start"
-                  >
-                    {category ? CATEGORY_LABELS[category] : "All products"}
-                  </Button>
-                );
-              })}
-            </div>
-          </fieldset>
+      <aside
+        id="shop-filters"
+        aria-label="Filters"
+        className={cn(
+          "mt-6 flex-wrap items-end gap-x-10 gap-y-6 lg:flex",
+          filtersOpen ? "flex flex-col items-stretch lg:flex-row lg:items-end" : "hidden",
+        )}
+      >
+        <fieldset>
+          <legend className="text-step-small mb-2 text-muted-foreground">Category</legend>
+          <div className="flex flex-wrap gap-2">
+            {[null, ...CATEGORIES].map((category: Category | null) => {
+              const active = filters.category === category;
+              return (
+                <button
+                  key={category ?? "all"}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => navigate({ category })}
+                  className={chip(active)}
+                >
+                  {category ? CATEGORY_LABELS[category] : "All"}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
 
-          <fieldset className="space-y-4">
-            <legend className="mb-3 text-sm font-semibold">Price</legend>
-            <Slider
-              min={PRICE_FLOOR}
-              max={PRICE_CEILING}
-              step={PRICE_STEP}
-              minStepsBetweenThumbs={1}
-              value={price}
-              onValueChange={(value) => setPrice([value[0], value[1]])}
-              onValueCommit={(value) =>
-                navigate({ minPrice: value[0], maxPrice: value[1] })
-              }
-              thumbLabels={["Minimum price", "Maximum price"]}
-              thumbValueText={(value) => priceLabel(value)}
-              className="py-2"
-            />
-            <p className="flex justify-between text-sm text-muted-foreground tabular-nums">
-              <span>{priceLabel(price[0])}</span>
-              <span>{priceLabel(price[1])}</span>
-            </p>
-          </fieldset>
+        <fieldset>
+          <legend className="text-step-small mb-2 text-muted-foreground">Glaze</legend>
+          <div className="flex flex-wrap gap-2">
+            {GLAZE_IDS.map((glaze: GlazeId) => {
+              const active = filters.glaze === glaze;
+              return (
+                <button
+                  key={glaze}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => navigate({ glaze: active ? null : glaze })}
+                  className={chip(active)}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-4.5 w-3.5 ring-1 ring-current/30 ring-inset"
+                    style={{ backgroundColor: GLAZES[glaze].swatch }}
+                  />
+                  {GLAZES[glaze].label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
 
-          {hasActiveFilters && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={clearFilters}
-              className="w-full"
-            >
-              <XIcon aria-hidden="true" /> Clear filters
-            </Button>
-          )}
-        </aside>
-
-        <div className="min-w-0 space-y-5">
-          <p role="status" className="text-sm text-muted-foreground">
-            {results.length === 0
-              ? "No products match your filters."
-              : `Showing ${visibleCount} of ${results.length} ${results.length === 1 ? "product" : "products"}${
-                  filters.category ? ` in ${CATEGORY_LABELS[filters.category]}` : ""
-                }${filters.q ? ` for “${filters.q}”` : ""}.`}
+        <fieldset className="w-full max-w-xs lg:w-60">
+          <legend className="text-step-small mb-2 text-muted-foreground">Price</legend>
+          <Slider
+            min={PRICE_FLOOR}
+            max={PRICE_CEILING}
+            step={PRICE_STEP}
+            minStepsBetweenThumbs={1}
+            value={price}
+            onValueChange={(value) => setPrice([value[0], value[1]])}
+            onValueCommit={(value) =>
+              navigate({ minPrice: value[0], maxPrice: value[1] })
+            }
+            thumbLabels={["Minimum price", "Maximum price"]}
+            thumbValueText={(value) => priceLabel(value)}
+            className="py-3"
+          />
+          <p className="text-step-small flex justify-between text-muted-foreground">
+            <span>{priceLabel(price[0])}</span>
+            <span>{priceLabel(price[1])}</span>
           </p>
+        </fieldset>
 
-          {results.length === 0 ? (
-            <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-16 text-center">
-              <PackageSearchIcon
-                aria-hidden="true"
-                className="size-12 text-muted-foreground"
-              />
-              <div className="space-y-1">
-                <h2 className="text-xl font-semibold">Nothing found</h2>
-                <p className="text-muted-foreground">
-                  Try a different search term, widen the price range or pick another
-                  category.
-                </p>
-              </div>
-              <Button type="button" onClick={clearFilters}>
-                Clear all filters
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="inline-flex min-h-11 items-center self-start underline lg:self-end"
+          >
+            Clear filters
+          </button>
+        )}
+      </aside>
+
+      <p
+        role="status"
+        className="text-step-small mt-8 tone-bar-top pt-5 text-muted-foreground"
+      >
+        {results.length === 0
+          ? "No pieces match your filters."
+          : `Showing ${visibleCount} of ${results.length} ${results.length === 1 ? "piece" : "pieces"}${
+              filters.category ? ` in ${CATEGORY_LABELS[filters.category]}` : ""
+            }${filters.glaze ? ` in ${GLAZES[filters.glaze].label}` : ""}${
+              filters.q ? ` for “${filters.q}”` : ""
+            }.`}
+      </p>
+
+      {results.length === 0 ? (
+        <div className="mt-6 flex flex-col items-start gap-4 bg-card px-6 py-14">
+          <h2 className="text-lead">Nothing found</h2>
+          <p className="max-w-[52ch] text-muted-foreground">
+            Try a different search term, widen the price range, or pick another category
+            or glaze.
+          </p>
+          <Button type="button" size="lg" onClick={clearFilters}>
+            Clear all filters
+          </Button>
+        </div>
+      ) : (
+        <>
+          <ul
+            ref={listRef}
+            aria-label="Products"
+            aria-busy={isPending}
+            className={cn(
+              "mt-6 grid grid-cols-2 gap-x-3 gap-y-12 transition-opacity duration-150 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4",
+              isPending && "opacity-60",
+            )}
+          >
+            {visible.map((product, index) => (
+              <li key={product.id} className="flex">
+                <ProductCard
+                  product={product}
+                  headingLevel="h2"
+                  glaze={filters.glaze}
+                  priority={index < 2}
+                  sizes="(min-width: 1280px) 23vw, (min-width: 768px) 31vw, 48vw"
+                />
+              </li>
+            ))}
+          </ul>
+          {visibleCount < results.length && (
+            <div className="mt-14 flex justify-center">
+              <Button
+                type="button"
+                variant="secondary"
+                size="xl"
+                onClick={() => {
+                  focusFromIndex.current = visibleCount;
+                  navigate({ page: filters.page + 1 });
+                }}
+              >
+                Load more ({results.length - visibleCount} more)
               </Button>
             </div>
-          ) : (
-            <>
-              <ul
-                ref={listRef}
-                aria-label="Products"
-                aria-busy={isPending}
-                className={cn(
-                  "grid grid-cols-2 gap-3 transition-opacity sm:gap-4 md:grid-cols-3 xl:grid-cols-3",
-                  isPending && "opacity-60",
-                )}
-              >
-                {visible.map((product) => (
-                  <li key={product.id} className="flex">
-                    <ProductCard product={product} headingLevel="h2" />
-                  </li>
-                ))}
-              </ul>
-              {visibleCount < results.length && (
-                <div className="flex justify-center pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    className="h-11 px-6"
-                    onClick={() => {
-                      focusFromIndex.current = visibleCount;
-                      navigate({ page: filters.page + 1 });
-                    }}
-                  >
-                    Load more ({results.length - visibleCount} more)
-                  </Button>
-                </div>
-              )}
-            </>
           )}
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

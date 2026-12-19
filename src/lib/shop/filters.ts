@@ -1,4 +1,10 @@
-import { CATEGORIES, type Category, type Product } from "./types";
+import {
+  CATEGORIES,
+  GLAZE_IDS,
+  type Category,
+  type GlazeId,
+  type Product,
+} from "./types";
 
 export const SORT_OPTIONS = [
   { value: "featured", label: "Featured" },
@@ -7,7 +13,7 @@ export const SORT_OPTIONS = [
 ] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number]["value"];
 
-export const PAGE_SIZE = 8;
+export const PAGE_SIZE = 12;
 /** Bounds of the price slider, in whole naira (URL params use naira, prices use kobo). */
 export const PRICE_FLOOR = 0;
 export const PRICE_CEILING = 120_000;
@@ -16,6 +22,8 @@ export const PRICE_STEP = 5_000;
 export type ShopFilters = {
   q: string;
   category: Category | null;
+  /** Only pieces offered in this glaze. */
+  glaze: GlazeId | null;
   /** Whole naira. */
   minPrice: number;
   maxPrice: number;
@@ -26,6 +34,7 @@ export type ShopFilters = {
 export const DEFAULT_FILTERS: ShopFilters = {
   q: "",
   category: null,
+  glaze: null,
   minPrice: PRICE_FLOOR,
   maxPrice: PRICE_CEILING,
   sort: "featured",
@@ -52,6 +61,8 @@ export function parseShopParams(params: ParamsLike): ShopFilters {
   const category = CATEGORIES.includes(rawCategory as Category)
     ? (rawCategory as Category)
     : null;
+  const rawGlaze = params.get("glaze");
+  const glaze = GLAZE_IDS.includes(rawGlaze as GlazeId) ? (rawGlaze as GlazeId) : null;
   let minPrice = parseIntInRange(
     params.get("min"),
     PRICE_FLOOR,
@@ -70,7 +81,7 @@ export function parseShopParams(params: ParamsLike): ShopFilters {
     ? (rawSort as SortOption)
     : "featured";
   const page = parseIntInRange(params.get("page"), 1, 50, 1);
-  return { q, category, minPrice, maxPrice, sort, page };
+  return { q, category, glaze, minPrice, maxPrice, sort, page };
 }
 
 /** Serialises filters back to a query string, omitting defaults to keep URLs short. */
@@ -78,6 +89,7 @@ export function toShopSearchParams(filters: ShopFilters): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.category) params.set("category", filters.category);
+  if (filters.glaze) params.set("glaze", filters.glaze);
   if (filters.minPrice !== PRICE_FLOOR) params.set("min", String(filters.minPrice));
   if (filters.maxPrice !== PRICE_CEILING) params.set("max", String(filters.maxPrice));
   if (filters.sort !== "featured") params.set("sort", filters.sort);
@@ -114,6 +126,8 @@ export function filterProducts(
   const result = products.filter(
     (product) =>
       (!filters.category || product.category === filters.category) &&
+      (!filters.glaze ||
+        product.variants.options.some((option) => option.id === filters.glaze)) &&
       product.price >= min &&
       product.price <= max &&
       matchesQuery(product, filters.q),

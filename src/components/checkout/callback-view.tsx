@@ -265,7 +265,7 @@ function Panel({
   return (
     <section
       role={tone === "error" ? "alert" : "status"}
-      className="mx-auto flex max-w-2xl flex-col items-start gap-4 rounded-xl border bg-card p-6"
+      className="mx-auto flex max-w-2xl flex-col items-start gap-4 bg-card p-6"
     >
       <Icon
         aria-hidden="true"
@@ -273,7 +273,7 @@ function Panel({
           tone === "success" ? "size-10 text-success" : "size-10 text-destructive"
         }
       />
-      <h2 className="text-2xl font-semibold">{title}</h2>
+      <h2 className="text-lead font-medium">{title}</h2>
       <div className="space-y-4 text-muted-foreground [&_strong]:text-foreground">
         {children}
       </div>
