@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 
 import { AuthProvider } from "@/components/auth/auth-provider";
-import { CartDrawer } from "@/components/cart/cart-drawer";
+import { LazyCartDrawer } from "@/components/cart/lazy-cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -74,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <SiteFooter />
-            <CartDrawer />
+            <LazyCartDrawer />
             <Toaster position="bottom-center" closeButton />
           </CartProvider>
         </AuthProvider>

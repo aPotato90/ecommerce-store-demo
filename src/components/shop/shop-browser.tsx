@@ -172,23 +172,27 @@ export function ShopBrowser() {
           </div>
         </div>
         <div className="flex items-end gap-3">
-          <div className="flex-1 space-y-1.5 sm:w-56 sm:flex-none">
+          <div className="flex flex-1 flex-col gap-1.5 sm:w-56 sm:flex-none">
             <Label htmlFor="shop-sort">Sort by</Label>
-            <Select
-              value={filters.sort}
-              onValueChange={(value) => navigate({ sort: value as SortOption })}
-            >
-              <SelectTrigger id="shop-sort" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SORT_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {/* The wrapper keeps Radix's pre-hydration native select out of the
+                column gap, which otherwise shifts the grid by 6px on hydrate. */}
+            <div className="relative">
+              <Select
+                value={filters.sort}
+                onValueChange={(value) => navigate({ sort: value as SortOption })}
+              >
+                <SelectTrigger id="shop-sort" className="h-11 w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SORT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <Button
             type="button"

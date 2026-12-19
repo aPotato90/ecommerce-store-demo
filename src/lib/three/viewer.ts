@@ -175,7 +175,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions): Viewer 
       moving = true;
     }
     draw();
-    if (moving) frameId = requestAnimationFrame(tick);
+    // controls.update() may already have scheduled the next frame through its "change"
+    // event; never queue a second one, or callbacks double every frame.
+    if (moving && !frameId) frameId = requestAnimationFrame(tick);
   };
 
   const request = () => {

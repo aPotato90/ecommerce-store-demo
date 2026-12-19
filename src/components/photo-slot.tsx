@@ -51,7 +51,10 @@ export function PhotoSlot({
   }
   return (
     <figure
-      className={cn("relative bg-surface text-surface-ink", className)}
+      className={cn(
+        "relative min-h-56 w-full min-w-0 bg-surface text-surface-ink",
+        className,
+      )}
       style={style}
       aria-label={`Photo placeholder: ${photo.alt}`}
     >

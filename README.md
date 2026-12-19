@@ -1,9 +1,10 @@
 # ecommerce-store-demo
 
-**Kestrel & Co.** is a portfolio demo of a modern online shop built by
+**Kestrel & Co.** is a portfolio demo of a small stoneware studio's online shop, built by
 [Emmanuel Kelvin](https://example.com). It's meant to look and behave like a real store, but the
-brand, the products and the reviews are all made up, and payments run through
-**Paystack test mode only**. Prices are in Nigerian naira (NGN).
+studio, its sixteen pieces and its story are all made up, and payments run through
+**Paystack test mode only**. Prices are in Nigerian naira (NGN). Product pictures and the
+interactive 3D views are generated in code.
 
 > **Demo disclaimer.** This is not a real business. Nothing is for sale, nothing ships and no
 > real payment is ever taken. Use only Paystack test cards. Contact addresses use `example.com`.
@@ -14,10 +15,21 @@ brand, the products and the reviews are all made up, and payments run through
 
 ## Features
 
-- **Storefront.** Home page with a hero, featured products, category tiles and a trust strip.
-  `/shop` has search, a category filter, a price range, sorting and "load more", all kept in the
-  URL so any view can be shared or bookmarked. Each product has its own page with variants
-  (colour or size), a quantity picker, related products and unique metadata.
+- **Storefront.** A home page with the carafe on a banding wheel, "out of the kiln" pieces, the
+  making process, the four glazes and care notes. `/shop` has search, category and glaze
+  filters, a price range, sorting and "load more" (12 at a time), all kept in the URL so any
+  view can be shared or bookmarked. Each piece has its own page with glaze test tiles, a
+  quantity picker, a "kiln card" of specs, related pieces and unique metadata.
+- **Interactive 3D.** Every piece is built in code from a lathe profile in
+  `src/data/products.ts` (`src/lib/three`, three.js). The same models render the committed
+  stills in `public/stills` (`npm run render:stills`), so the photo and the 3D view match. The
+  viewer is gated (`src/lib/three/capability.ts`): desktops with a fine pointer, a wide screen
+  and enough memory load it after the page has loaded and the browser is idle; phones and
+  tablets get a **Rotate in 3D** button and download nothing until it is tapped; reduced
+  motion, Save-Data and no WebGL get the still only. `?3d=1` forces it on and `?3d=0` off.
+  It renders on demand, caps the pixel ratio at 2, pauses when off-screen or in a hidden tab,
+  falls back to the still if the WebGL context is lost, supports arrow keys, plus/minus and
+  **Reset view**, and frees everything when you leave the page.
 - **Cart.** Saved to `localStorage` and validated with Zod on load, so tampered data can't break
   the app. It still works when storage is blocked. You get a cart drawer and a full `/cart` page
   with stock limits, a free-shipping progress bar, undo after removing an item and
@@ -36,18 +48,22 @@ brand, the products and the reviews are all made up, and payments run through
   on first page view. Orders live at `users/{uid}/orders/{paystackReference}`, protected by
   deny-by-default security rules with field validation and an explicit status lifecycle. The
   rules are covered by emulator tests.
-- **Generated product art.** Every product image is an SVG illustration drawn in code. There
-  are no photos and no hotlinked images.
+- **Images.** Product images are renders of the code-built models. The three studio photos
+  (hands at a wheel, a kiln, drying shelves) are real photos the owner downloads from Unsplash or
+  Pexels and saves in `public/photos`; until then the page shows labelled placeholders (see
+  "Studio photos" below). Nothing is hotlinked.
 - **Quality.** Semantic HTML, keyboard support, visible focus, WCAG AA contrast, light and dark
-  themes with no flash on load, `prefers-reduced-motion` support and a mobile-first layout
-  checked at 375, 768 and 1280 px. Axe-core audits are part of the browser QA script.
+  themes with no flash on load, `prefers-reduced-motion` support, 44 px touch targets and a
+  mobile-first layout checked at 320, 375, 768 and 1280 px. Axe-core audits (WCAG 2.2 AA tags)
+  are part of the browser QA script.
 
 ## Tech stack
 
 | Area        | Tools                                                                  |
 | ----------- | ---------------------------------------------------------------------- |
 | Framework   | Next.js 16 (App Router, Cache Components), React 19, TypeScript strict |
-| UI          | Tailwind CSS v4, shadcn/ui (Radix), lucide-react, sonner               |
+| UI          | Tailwind CSS v4, shadcn/ui (Radix), Schibsted Grotesk, sonner          |
+| 3D          | three.js 0.187 (code-built models, loaded on demand)                   |
 | Data & auth | Firebase client SDK: Auth (anonymous) + Firestore                      |
 | Payments    | Paystack REST API from the server, **test mode only**, NGN (kobo)      |
 | Validation  | Zod, React Hook Form                                                   |
@@ -213,10 +229,14 @@ The webhook isn't built in this demo.
 | `npm run emulators`         | Start the Auth + Firestore emulators                               |
 | `npm run test:e2e`          | Browser QA + axe-core audit against a running server (see below)   |
 | `npm run test:e2e:checkout` | Checkout/orders browser tests with emulators and a mock Paystack   |
+| `npm run render:stills`     | Re-render `public/stills` from the 3D models (headless Chromium)   |
 
-`test:e2e` drives Chromium through the main flows (search, filters, URL state, add to cart,
-persistence, undo, stock limits, mobile menu, blocked storage) and runs axe-core on every main
-page at 375, 768 and 1280 px in both themes:
+`test:e2e` drives Chromium through the main flows (search, category and glaze filters, URL
+state, add to cart, persistence, undo, stock limits, mobile menu, blocked storage) and runs
+axe-core on every main page at 320, 375, 768 and 1280 px in both themes. It also tests the 3D
+viewer with software WebGL: load after first paint, drag, glaze swap, keyboard, reset, the
+phone tap button, the reduced motion / Save-Data / no-WebGL / `?3d=0` fallbacks, teardown on
+navigation, and CLS:
 
 ```bash
 npx playwright install chromium   # first time only
@@ -252,15 +272,18 @@ src/
   app/checkout/actions.ts  Server Actions: initializeCheckout, verifyCheckout
   components/
     cart/              Cart provider, drawer, line items, summary
-    product/           ProductImage (SVG art), cards, rating, buy box
+    home/              Hero with the banding wheel
+    product/           Cards, glaze tiles, PieceStage (still + 3D), buy box
     layout/            Header, footer, demo banner, theme toggle, mobile menu
     shop/              URL-driven product browser
     checkout/          Checkout form, callback states, test-mode notice
     auth/ orders/      On-demand anonymous auth, order history and detail
     ui/                shadcn/ui components
-  data/products.ts     Fictional catalogue (server-side source of truth)
+  data/products.ts     Fictional catalogue with lathe profiles (server-side source of truth)
+  data/photos.ts       Studio photo slots, sizes and credits
   lib/
-    shop/              Types, Zod schemas, priceCart, filters, catalogue helpers
+    shop/              Types, Zod schemas, priceCart, filters, catalogue, glazes, stills
+    three/             Models, studio lighting, the viewer and its capability gate
     cart/              localStorage cart store
     checkout/          Zod schemas, server-side repricing, verification logic, references
     paystack/          Server-only Paystack REST client (test keys only)
@@ -272,7 +295,23 @@ tests/rules/           Emulator tests for the rules
 scripts/e2e.mjs        Playwright + axe-core browser QA
 scripts/e2e-checkout.mjs   Checkout/orders browser tests (emulators + mock Paystack)
 scripts/mock-paystack.mjs  Local mock of the Paystack endpoints, for tests only
+scripts/render-stills.mjs  Renders the product stills from the 3D models
 ```
+
+## Studio photos
+
+Three slots use real photographs. Download them yourself (free licence, no hotlinking), crop to
+the size below, save as JPEG in `public/photos/`, then add the photographer to `credit` in
+`src/data/photos.ts` so they are credited on the page and in the footer.
+
+| File                 | Size (px)   | Crop                  | Search Unsplash or Pexels for   |
+| -------------------- | ----------- | --------------------- | ------------------------------- |
+| `hands-at-wheel.jpg` | 1600 × 2000 | 4:5 portrait          | "potter hands wheel clay"       |
+| `kiln.jpg`           | 2400 × 1600 | 3:2 landscape         | "ceramic kiln pottery"          |
+| `drying-shelves.jpg` | 2520 × 1080 | 21:9, subject centred | "pottery studio shelves drying" |
+
+Pick photos with no faces, logos or brand plates in view. Until a file exists, the page shows
+a labelled placeholder with these details.
 
 ## Notes
 

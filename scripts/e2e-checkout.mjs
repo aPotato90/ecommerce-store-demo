@@ -19,9 +19,16 @@ const PORT = Number(process.env.E2E_PORT ?? 3100);
 const BASE_URL = `http://localhost:${PORT}`;
 const MOCK_PORT = 4010;
 const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
-const WIDTHS = [375, 768, 1280];
+const WIDTHS = [320, 375, 768, 1280];
 const THEMES = ["light", "dark"];
-const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"];
+const AXE_TAGS = [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa",
+  "best-practice",
+];
 
 const failures = [];
 let passed = 0;
@@ -59,7 +66,7 @@ async function waitForServer(url, timeoutMs = 60_000) {
 const CART = (items) =>
   JSON.stringify({
     version: 1,
-    items: items ?? [{ productId: "prd_aster_vase", variantId: "sage", quantity: 2 }],
+    items: items ?? [{ productId: "prd_tumbler", variantId: "lagoon", quantity: 2 }],
   });
 
 /** Seeds the cart once per context (not on every navigation). */
@@ -97,7 +104,7 @@ async function openPage(
 
 async function cartCount(page) {
   const label = await page
-    .getByRole("button", { name: /^Open cart/ })
+    .getByRole("button", { name: /^Cart, \d+ items?$/ })
     .getAttribute("aria-label");
   return Number(label?.match(/(\d+) item/)?.[1] ?? 0);
 }
@@ -211,7 +218,7 @@ async function flows(browser) {
       await expect(page.getByText("Total paid")).toBeVisible();
       const main = page.getByRole("main");
       await expect(main).toContainText("₦43,275.00");
-      await expect(main).toContainText("Colour: Sage · 2 × ₦18,500.00");
+      await expect(main).toContainText("Glaze: Lagoon · 2 × ₦18,500.00");
       await expect(main).toContainText(firstReference);
       await expect(main).toContainText("Jamie Demo");
       await expect(main).toContainText("1 Example Close, Ikeja, Lagos");
@@ -260,7 +267,7 @@ async function flows(browser) {
   await check("cancel order asks for confirmation, then cancels", async () => {
     await page.evaluate(
       (cart) => localStorage.setItem("kestrel-cart", cart),
-      CART([{ productId: "prd_pourover_set", variantId: null, quantity: 1 }]),
+      CART([{ productId: "prd_dinner_plate", variantId: "ash", quantity: 1 }]),
     );
     secondReference = await payWithMock(page, "success");
     await page.waitForURL(`${BASE_URL}/orders/${secondReference}`, { timeout: 30_000 });
@@ -382,7 +389,7 @@ function checkoutState(page) {
   return page.evaluate(() => {
     const button = document.querySelector("form button[type=submit]");
     const field = (id) => document.getElementById(id)?.value;
-    const cart = document.querySelector('button[aria-label^="Open cart"]');
+    const cart = document.querySelector('header button[aria-label^="Cart,"]');
     return {
       button: button?.textContent?.trim(),
       disabled: button?.disabled,

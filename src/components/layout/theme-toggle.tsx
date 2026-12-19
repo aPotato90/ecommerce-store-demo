@@ -1,48 +1,46 @@
 "use client";
 
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { MoonIcon, SunIcon } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { isTheme } from "@/lib/theme/theme";
-import { useTheme } from "@/lib/theme/use-theme";
 
-export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+const loadMenu = () => import("./theme-menu");
+
+const ThemeMenu = dynamic(() => loadMenu().then((mod) => mod.ThemeMenu), {
+  ssr: false,
+  loading: () => <TriggerButton />,
+});
+
+function TriggerButton(props: React.ComponentProps<typeof Button>) {
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-lg" aria-label="Change colour theme">
-          <SunIcon aria-hidden="true" className="dark:hidden" />
-          <MoonIcon aria-hidden="true" className="hidden dark:block" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40">
-        <DropdownMenuLabel>Theme</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup
-          value={theme}
-          onValueChange={(value) => isTheme(value) && setTheme(value)}
-        >
-          <DropdownMenuRadioItem value="light">
-            <SunIcon aria-hidden="true" /> Light
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dark">
-            <MoonIcon aria-hidden="true" /> Dark
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system">
-            <MonitorIcon aria-hidden="true" /> System
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      variant="ghost"
+      size="icon-lg"
+      aria-label="Change colour theme"
+      aria-haspopup="menu"
+      aria-expanded={false}
+      {...props}
+    >
+      <SunIcon aria-hidden="true" className="dark:hidden" />
+      <MoonIcon aria-hidden="true" className="hidden dark:block" />
+    </Button>
+  );
+}
+
+/**
+ * A plain button until first use; the Radix menu (and its positioning code) is fetched on
+ * hover or focus and swapped in, open, on the first click.
+ */
+export function ThemeToggle() {
+  const [loaded, setLoaded] = useState(false);
+  if (loaded) return <ThemeMenu />;
+  return (
+    <TriggerButton
+      onPointerEnter={loadMenu}
+      onFocus={loadMenu}
+      onClick={() => setLoaded(true)}
+    />
   );
 }

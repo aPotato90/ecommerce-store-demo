@@ -35,7 +35,21 @@ function ShopFallback() {
   );
 }
 
-export default function ShopPage() {
+/**
+ * Awaiting the search params makes this part render on the server at request time (streamed
+ * after the static shell), so the first product images are in the HTML instead of waiting for
+ * a client-side render.
+ */
+async function ShopResults({
+  searchParams,
+}: {
+  searchParams: PageProps<"/shop">["searchParams"];
+}) {
+  await searchParams;
+  return <ShopBrowser />;
+}
+
+export default function ShopPage({ searchParams }: PageProps<"/shop">) {
   return (
     <div className="wrap pt-8 pb-[clamp(4.5rem,3rem+7vw,13rem)] md:pt-14">
       <header className="mb-10 grid gap-y-4 md:grid-cols-12 md:items-end md:gap-x-6">
@@ -46,7 +60,7 @@ export default function ShopPage() {
         </p>
       </header>
       <Suspense fallback={<ShopFallback />}>
-        <ShopBrowser />
+        <ShopResults searchParams={searchParams} />
       </Suspense>
     </div>
   );

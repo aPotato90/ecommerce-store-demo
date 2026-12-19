@@ -43,6 +43,7 @@ export function ProductCard({
           height={STILL_HEIGHT}
           sizes={sizes}
           loading={priority ? "eager" : "lazy"}
+          preload={priority}
           className="h-auto w-full transition-transform duration-500 ease-(--ease-out) group-hover:scale-[1.025] motion-reduce:transition-none"
         />
       </div>

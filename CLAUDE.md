@@ -9,11 +9,15 @@ everything about it is fictional and no real money ever moves.
 
 - The brand is the fictional **"Kestrel & Co."**. Do not use "Northwind Goods" (a real company)
   or any other real brand, trademark or product name.
-- Products, reviews, people and addresses are fake. Emails use `example.com`.
+- Products, the studio and its story, people and addresses are fake. Emails use `example.com`.
+  No ratings or reviews (no invented proof).
 - Every page shows the visible Demo banner (`DemoBanner` in the root layout) and the footer line
   **"Demo store. No real orders. Paystack test mode."**
-- Product visuals are generated in code (`ProductImage`, SVG/CSS). Never hotlink, download or
-  commit photos or any copyrighted imagery.
+- Product visuals are generated in code: three.js models in `src/lib/three` built from the lathe
+  profiles in `src/data/products.ts`, and the stills in `public/stills` rendered from them by
+  `npm run render:stills` (re-run it when a profile or glaze changes). Never hotlink images.
+  The only photos are the studio shots in `public/photos`, which the owner adds by hand from
+  Unsplash/Pexels and credits in `src/data/photos.ts`; don't add, download or commit others.
 - Payments use **Paystack in test mode only** (NGN). Never process real payments: the server
   refuses any secret key that doesn't start with `sk_test_`.
 
@@ -70,10 +74,21 @@ everything about it is fictional and no real money ever moves.
 - Accessibility: semantic HTML and landmarks, full keyboard navigation, visible focus, WCAG AA
   contrast in both themes, labels for every control, live regions for cart updates, honour
   `prefers-reduced-motion`.
-- Mobile-first. Check layouts at 375, 768 and 1280 px with no horizontal overflow.
+- Mobile-first. Check layouts at 320, 375, 768 and 1280 px with no horizontal overflow.
 - Light/dark theme without a flash: the inline script in the root layout sets the theme class
   before paint; keep it in sync with `ThemeProvider`.
 - Components: shadcn/ui (Radix) in `src/components/ui`, app components in `src/components`.
+
+## 3D viewer
+
+- three.js is loaded with a dynamic import, only after first paint and only when
+  `evaluateGate` (`src/lib/three/capability.ts`, unit-tested) allows it: auto on capable
+  desktops, tap-to-load on phones/tablets/small memory, never with reduced motion, Save-Data
+  or no WebGL. `?3d=1` / `?3d=0` override it for testing. Keep the still as the LCP image and
+  the fallback, and keep CLS at 0.
+- One renderer per viewer, render on demand, pixel ratio capped at 2, pause off-screen and in
+  hidden tabs, dispose everything on unmount (pages stay mounted under `<Activity>`).
+- Don't add 3D dependencies beyond `three` without asking.
 
 ## Next.js 16 notes
 
