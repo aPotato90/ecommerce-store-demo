@@ -25,15 +25,12 @@ export function QuantityStepper({
   size = "md",
   className,
 }: QuantityStepperProps) {
-  const buttonSize = size === "sm" ? "icon-sm" : "icon-lg";
+  const buttonSize = size === "sm" ? "icon-sm" : "icon";
   return (
     <div
       role="group"
       aria-label={`Quantity of ${itemName}`}
-      className={cn(
-        "inline-flex items-center rounded-lg border bg-background",
-        className,
-      )}
+      className={cn("inline-flex items-center rounded-full bg-secondary", className)}
     >
       <Button
         type="button"

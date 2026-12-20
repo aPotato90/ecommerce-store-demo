@@ -2,7 +2,7 @@
 
 **Kestrel & Co.** is a portfolio demo of a modern online shop built by
 [Emmanuel Kelvin](https://example.com). It's meant to look and behave like a real store, but the
-brand, the products and the reviews are all made up, and payments run through
+brand and the products are made up, and payments run through
 **Paystack test mode only**. Prices are in Nigerian naira (NGN).
 
 > **Demo disclaimer.** This is not a real business. Nothing is for sale, nothing ships and no
@@ -14,10 +14,17 @@ brand, the products and the reviews are all made up, and payments run through
 
 ## Features
 
-- **Storefront.** Home page with a hero, featured products, category tiles and a trust strip.
-  `/shop` has search, a category filter, a price range, sorting and "load more", all kept in the
-  URL so any view can be shared or bookmarked. Each product has its own page with variants
-  (colour or size), a quantity picker, related products and unique metadata.
+- **Storefront ("Specimen shelf" design).** A pale, quiet shop with one cobalt accent, pill
+  buttons and square product tiles; each room (home, kitchen, desk, outdoor) gets its own colour
+  field on the home page. `/shop` has category chips, a collapsible price range, sorting, search
+  and "load more", all kept in the URL. Product pages have variants, a quantity picker, a photo
+  gallery and "Goes well with". There are no star ratings or reviews.
+- **Interactions.** Instant search in the header (an ARIA combobox: arrow keys, Enter, Escape),
+  quick view from any tile, hover swap to the in-use photo (swipe on touch), a cart drawer with
+  a fly-to-cart animation and count bump, saved items (a wishlist kept in this browser, at
+  `/saved`), toasts with undo, a brief "Added" state on the add button, a full-screen gallery
+  with tap-to-zoom, a sticky add-to-cart bar on phones and animated (FLIP) filtering and sorting.
+  Every animation uses transform/opacity only and is skipped under `prefers-reduced-motion`.
 - **Cart.** Saved to `localStorage` and validated with Zod on load, so tampered data can't break
   the app. It still works when storage is blocked. You get a cart drawer and a full `/cart` page
   with stock limits, a free-shipping progress bar, undo after removing an item and
@@ -36,11 +43,14 @@ brand, the products and the reviews are all made up, and payments run through
   on first page view. Orders live at `users/{uid}/orders/{paystackReference}`, protected by
   deny-by-default security rules with field validation and an explicit status lifecycle. The
   rules are covered by emulator tests.
-- **Generated product art.** Every product image is an SVG illustration drawn in code. There
-  are no photos and no hotlinked images.
+- **Product photos.** Real stock photos from Unsplash or Pexels, downloaded by hand, stored in
+  `public/products/` and credited at `/credits` (see [Product photos](#product-photos)). Nothing
+  is hotlinked. Until a photo is added the site shows a clearly labelled placeholder of the
+  same size, so adding photos causes no layout shift.
 - **Quality.** Semantic HTML, keyboard support, visible focus, WCAG AA contrast, light and dark
   themes with no flash on load, `prefers-reduced-motion` support and a mobile-first layout
-  checked at 375, 768 and 1280 px. Axe-core audits are part of the browser QA script.
+  checked at 320, 375, 768 and 1280 px. Axe-core audits (WCAG 2.2 AA) and CLS checks are part
+  of the browser QA script.
 
 ## Tech stack
 
@@ -183,6 +193,78 @@ Even so, this is **not tamper-proof**: a determined visitor could write a self-c
 order into their own history. That's acceptable for a sandbox portfolio demo where no money
 moves, but not for a real shop.
 
+## Product photos
+
+Each product needs two photos. Find them on [Unsplash](https://unsplash.com) or
+[Pexels](https://www.pexels.com), check each one's licence allows free commercial use (skip
+"Unsplash+" images), download it and save it in `public/products/` with the exact file name
+below. Never hotlink.
+
+**House style, so the grid looks like one shop**
+
+- **Main** (`<slug>-main.jpg`): the product alone on a plain, light, seamless background
+  (white, pale grey or light stone), soft daylight from one side, the whole product in frame
+  and centred with some space around it.
+- **In use** (`<slug>-alt.jpg`): the same kind of product in a room or outdoors, natural light,
+  the product clearly the subject.
+- **Never:** brand names, logos or labels, recognisable products (laptops, phones, branded
+  keyboards), text overlays, recognisable faces.
+
+**Crop and size.** Both are **4:5 portrait** JPEGs. Main: **2000 × 2500 px** (big enough for
+the 2× zoom). In use: **1600 × 2000 px**. Export at about 80% quality (aim for under 400 KB);
+`next/image` makes the smaller sizes. Keep the product inside the middle 80% so the tile and
+zoom crops never cut it off.
+
+**Then credit it** in `PHOTO_CREDITS` in `src/data/product-photos.ts`:
+
+```ts
+"aster-ceramic-vase-main": {
+  photographer: "Jane Doe",
+  source: "Unsplash",
+  url: "https://unsplash.com/photos/…", // the photo's page, not the image file
+},
+```
+
+The photo appears as soon as its credit exists, and `/credits` lists it. `npm test` fails if a
+credited file is missing or if a file in `public/products/` has no credit. If a photo you find
+doesn't quite match a product (a different colour, say), change the product's name, tagline or
+variants in `src/data/products.ts` and the alt text in `src/data/product-photos.ts` to match it.
+
+| File                                   | Photo  | Search for                                             | What to look for                                                                               |
+| -------------------------------------- | ------ | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `aster-ceramic-vase-main.jpg`          | Main   | matte ceramic bud vase white background                | A small round-bellied vase with a narrow neck, sand or beige glaze, one stem in it.            |
+| `aster-ceramic-vase-alt.jpg`           | In use | ceramic vase single flower windowsill                  | A bud vase on a windowsill or shelf, soft morning light.                                       |
+| `washed-linen-throw-main.jpg`          | Main   | folded linen blanket neutral background                | A neatly folded oatmeal or natural linen throw, crumpled texture visible.                      |
+| `washed-linen-throw-alt.jpg`           | In use | linen throw blanket on sofa                            | A linen throw draped over a sofa arm or the foot of a bed.                                     |
+| `ember-soy-candle-main.jpg`            | Main   | amber glass candle jar white background                | A candle in an amber glass tumbler, lit or unlit, no printed label or a blank one.             |
+| `ember-soy-candle-alt.jpg`             | In use | candle burning on table cosy evening                   | The same kind of candle burning on a table in a warm, dim room.                                |
+| `halden-table-lamp-main.jpg`           | Main   | mushroom table lamp white background                   | A dome-shaped mushroom lamp in cream or off-white, switched off or softly lit.                 |
+| `halden-table-lamp-alt.jpg`            | In use | mushroom lamp bedside table                            | The lamp lit on a bedside table or sideboard in a calm room.                                   |
+| `slow-morning-pour-over-set-main.jpg`  | Main   | pour over coffee dripper glass carafe white background | A glass carafe with a pour-over dripper on top, no brand marks.                                |
+| `slow-morning-pour-over-set-alt.jpg`   | In use | pour over coffee brewing kettle                        | Hot water being poured into a dripper, kitchen counter, morning light.                         |
+| `speckled-stoneware-mug-pair-main.jpg` | Main   | two speckled ceramic mugs white background             | Two matching cream mugs with dark speckles, side by side.                                      |
+| `speckled-stoneware-mug-pair-alt.jpg`  | In use | speckled ceramic mug coffee morning table              | One or two speckled mugs in use on a table, coffee or tea in them.                             |
+| `end-grain-oak-board-main.jpg`         | Main   | end grain wooden cutting board                         | A thick end-grain board with the checkerboard grain visible, light wood.                       |
+| `end-grain-oak-board-alt.jpg`          | In use | wooden cutting board bread kitchen counter             | The board in use with bread or vegetables on a kitchen counter.                                |
+| `copper-stovetop-kettle-main.jpg`      | Main   | copper kettle white background                         | A round copper stovetop kettle with a dark handle, no brand stamp.                             |
+| `copper-stovetop-kettle-alt.jpg`       | In use | copper kettle on gas stove                             | The kettle on a hob, maybe with steam, in a lived-in kitchen.                                  |
+| `field-notebook-trio-main.jpg`         | Main   | kraft paper notebooks stack                            | Three plain pocket notebooks with kraft or coloured covers, no printing.                       |
+| `field-notebook-trio-alt.jpg`          | In use | open notebook pen wooden desk                          | A pocket notebook open on a desk with a pen, dot-grid pages if possible.                       |
+| `walnut-monitor-riser-main.jpg`        | Main   | wooden monitor stand desk shelf                        | A dark walnut desk shelf or monitor stand, ideally empty, plain wall behind.                   |
+| `walnut-monitor-riser-alt.jpg`         | In use | minimal wooden desk setup monitor stand                | A tidy desk with a wooden monitor stand in use. Avoid any visible logos on screens or laptops. |
+| `merino-felt-desk-mat-main.jpg`        | Main   | grey felt desk mat                                     | A plain grey felt desk pad seen from above, nothing printed on it.                             |
+| `merino-felt-desk-mat-alt.jpg`         | In use | felt desk pad workspace keyboard notebook              | The desk mat in use under a keyboard or notebook. Avoid branded keyboards and laptops.         |
+| `meridian-desk-clock-main.jpg`         | Main   | wooden desk clock white background                     | A small analogue clock with a wooden body and a light face, no brand name on the dial.         |
+| `meridian-desk-clock-alt.jpg`          | In use | analog clock on desk shelf                             | The clock on a desk or shelf next to books or a plant.                                         |
+| `trail-insulated-bottle-main.jpg`      | Main   | insulated steel water bottle white background          | A plain insulated bottle in pale blue or a muted colour, no logo.                              |
+| `trail-insulated-bottle-alt.jpg`       | In use | water bottle hiking trail backpack                     | The bottle outdoors: on a rock, in a backpack pocket or held on a trail. No faces.             |
+| `waxed-canvas-daypack-main.jpg`        | Main   | olive canvas backpack white background                 | A plain waxed-canvas rucksack in olive with leather or brass details, no logo patch.           |
+| `waxed-canvas-daypack-alt.jpg`         | In use | canvas backpack outdoors city                          | The pack worn or set down outdoors; if a person is in shot, no recognisable face.              |
+| `harbor-rechargeable-lantern-main.jpg` | Main   | camping lantern white background                       | A compact lantern in sand or neutral colour with a carry handle, no brand marks.               |
+| `harbor-rechargeable-lantern-alt.jpg`  | In use | lantern camping night tent                             | The lantern lit at a campsite or on a table at dusk.                                           |
+| `folding-camp-stool-main.jpg`          | Main   | folding camping stool                                  | A small folding stool with a canvas seat and wooden or dark legs, plain background.            |
+| `folding-camp-stool-alt.jpg`           | In use | camp stool campsite outdoors                           | The stool set up outdoors by a tent, a fire or a lake.                                         |
+
 ## Production notes
 
 A real store would not let the browser write orders. Instead it would:
@@ -252,16 +334,20 @@ src/
   app/checkout/actions.ts  Server Actions: initializeCheckout, verifyCheckout
   components/
     cart/              Cart provider, drawer, line items, summary
-    product/           ProductImage (SVG art), cards, rating, buy box
+    product/           ProductPhoto (photo or placeholder), tiles, quick view, gallery, buy box
+    saved/             Saved items (wishlist) provider, heart button, /saved view
     layout/            Header, footer, demo banner, theme toggle, mobile menu
     shop/              URL-driven product browser
     checkout/          Checkout form, callback states, test-mode notice
     auth/ orders/      On-demand anonymous auth, order history and detail
     ui/                shadcn/ui components
   data/products.ts     Fictional catalogue (server-side source of truth)
+  data/product-photos.ts  Photo slots, search brief and credits for each product
   lib/
     shop/              Types, Zod schemas, priceCart, filters, catalogue helpers
     cart/              localStorage cart store
+    wishlist/          localStorage saved-items store
+    motion/            Fly-to-cart and reduced-motion helpers
     checkout/          Zod schemas, server-side repricing, verification logic, references
     paystack/          Server-only Paystack REST client (test keys only)
     orders/            Status lifecycle helpers

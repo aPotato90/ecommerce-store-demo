@@ -4,11 +4,11 @@ export const SORT_OPTIONS = [
   { value: "featured", label: "Featured" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
-  { value: "rating", label: "Top rated" },
+  { value: "name", label: "Name: A to Z" },
 ] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number]["value"];
 
-export const PAGE_SIZE = 8;
+export const PAGE_SIZE = 12;
 /** Bounds of the price slider, in whole naira (URL params use naira, prices use kobo). */
 export const PRICE_FLOOR = 0;
 export const PRICE_CEILING = 120_000;
@@ -86,7 +86,8 @@ export function toShopSearchParams(filters: ShopFilters): URLSearchParams {
   return params;
 }
 
-function matchesQuery(product: Product, query: string) {
+/** True when every word of the query appears in the product's name, summary, room or tags. */
+export function matchesQuery(product: Product, query: string) {
   if (!query) return true;
   const haystack = [product.name, product.tagline, product.category, ...product.tags]
     .join(" ")
@@ -96,6 +97,24 @@ function matchesQuery(product: Product, query: string) {
     .split(/\s+/)
     .filter(Boolean)
     .every((term) => haystack.includes(term));
+}
+
+/** Instant-search results: name matches first, then the rest, capped at `limit`. */
+export function searchProducts(
+  products: readonly Product[],
+  query: string,
+  limit = 6,
+): Product[] {
+  const q = query.trim().slice(0, 80);
+  if (!q) return [];
+  const lower = q.toLowerCase();
+  const hits = products.filter((product) => matchesQuery(product, q));
+  const inName = (p: Product) => Number(p.name.toLowerCase().includes(lower));
+  return hits
+    .map((product, index) => ({ product, index }))
+    .sort((a, b) => inName(b.product) - inName(a.product) || a.index - b.index)
+    .slice(0, limit)
+    .map(({ product }) => product);
 }
 
 /** Filters and sorts the catalogue. Does not paginate. */
@@ -120,8 +139,8 @@ export function filterProducts(
       return result.sort((a, b) => a.price - b.price || byName(a, b));
     case "price-desc":
       return result.sort((a, b) => b.price - a.price || byName(a, b));
-    case "rating":
-      return result.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
+    case "name":
+      return result.sort(byName);
     case "featured":
     default:
       // Featured first, then in-stock before sold out, otherwise catalogue order.

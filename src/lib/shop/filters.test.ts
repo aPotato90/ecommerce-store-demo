@@ -6,6 +6,7 @@ import {
   DEFAULT_FILTERS,
   filterProducts,
   parseShopParams,
+  searchProducts,
   toShopSearchParams,
 } from "./filters";
 
@@ -41,7 +42,7 @@ describe("parseShopParams", () => {
   });
 
   it("round-trips through toShopSearchParams", () => {
-    const filters = parse("q=lamp&category=home&max=100000&sort=rating");
+    const filters = parse("q=lamp&category=home&max=100000&sort=name");
     expect(parseShopParams(toShopSearchParams(filters))).toEqual(filters);
     expect(toShopSearchParams(DEFAULT_FILTERS).toString()).toBe("");
   });
@@ -71,15 +72,17 @@ describe("filterProducts", () => {
     expect(result.every((p) => p.price >= 2_000_000 && p.price <= 4_000_000)).toBe(true);
   });
 
-  it("sorts by price and rating", () => {
+  it("sorts by price and by name", () => {
     const asc = filterProducts(products, { ...DEFAULT_FILTERS, sort: "price-asc" });
     expect(asc.map((p) => p.price)).toEqual(
       [...asc.map((p) => p.price)].sort((a, b) => a - b),
     );
     const desc = filterProducts(products, { ...DEFAULT_FILTERS, sort: "price-desc" });
     expect(desc[0].price).toBe(Math.max(...products.map((p) => p.price)));
-    const rating = filterProducts(products, { ...DEFAULT_FILTERS, sort: "rating" });
-    expect(rating[0].rating).toBe(Math.max(...products.map((p) => p.rating)));
+    const byName = filterProducts(products, { ...DEFAULT_FILTERS, sort: "name" });
+    expect(byName.map((p) => p.name)).toEqual(
+      [...products.map((p) => p.name)].sort((a, b) => a.localeCompare(b)),
+    );
   });
 
   it("puts featured products first by default", () => {
@@ -92,5 +95,24 @@ describe("filterProducts", () => {
     const copy = [...products];
     filterProducts(products, { ...DEFAULT_FILTERS, sort: "price-desc" });
     expect(products).toEqual(copy);
+  });
+});
+
+describe("searchProducts", () => {
+  it("returns nothing for an empty query", () => {
+    expect(searchProducts(products, "   ")).toEqual([]);
+  });
+
+  it("puts name matches first and caps the list", () => {
+    const results = searchProducts(products, "lamp");
+    expect(results[0].name).toBe("Halden Table Lamp");
+    expect(searchProducts(products, "a", 3)).toHaveLength(3);
+  });
+
+  it("matches every word, across name, summary and tags", () => {
+    expect(searchProducts(products, "linen throw").map((p) => p.slug)).toEqual([
+      "washed-linen-throw",
+    ]);
+    expect(searchProducts(products, "zzz")).toEqual([]);
   });
 });

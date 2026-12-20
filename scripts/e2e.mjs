@@ -1,5 +1,6 @@
 // Browser QA for the storefront: functional flows, layout overflow, console errors and an
-// axe-core accessibility audit at 375 / 768 / 1280 px in light and dark themes.
+// axe-core accessibility audit (WCAG 2.2 AA) at 320 / 375 / 768 / 1280 px in light and
+// dark themes.
 //
 // Usage: build and start the app (npm run build && npm start), then
 //   BASE_URL=http://localhost:3000 npm run test:e2e
@@ -9,10 +10,25 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium, expect } from "@playwright/test";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
-const WIDTHS = [375, 768, 1280];
+const WIDTHS = [320, 375, 768, 1280];
 const THEMES = ["light", "dark"];
-const PAGES = ["/", "/shop", "/shop/aster-ceramic-vase", "/cart", "/orders"];
-const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"];
+const PAGES = [
+  "/",
+  "/shop",
+  "/shop/aster-ceramic-vase",
+  "/cart",
+  "/orders",
+  "/saved",
+  "/credits",
+];
+const AXE_TAGS = [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa",
+  "best-practice",
+];
 
 const failures = [];
 let passed = 0;
@@ -47,11 +63,11 @@ async function launch() {
 }
 
 /** Opens a context that records console errors and uncaught exceptions. */
-async function openPage(browser, { width, theme, initScript }) {
+async function openPage(browser, { width, theme, initScript, motion = "reduce" }) {
   const context = await browser.newContext({
     viewport: { width, height: 900 },
     colorScheme: theme,
-    reducedMotion: "reduce",
+    reducedMotion: motion,
   });
   if (initScript) await context.addInitScript(initScript);
   const page = await context.newPage();
@@ -139,7 +155,7 @@ async function functionalFlows(browser) {
     await page.goto(`${BASE_URL}/shop`, { waitUntil: "networkidle" });
 
     await check("search updates the URL and results", async () => {
-      await page.getByLabel("Search", { exact: true }).fill("coffee");
+      await page.getByLabel("Search the shop").fill("coffee");
       await page.waitForURL(/q=coffee/);
       await expect(
         page.getByRole("status").filter({ hasText: "for “coffee”" }),
@@ -185,6 +201,10 @@ async function functionalFlows(browser) {
       await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveText(
         /Price: high to low/,
       );
+      const priceChip = page.getByRole("button", { name: /^Price/ });
+      await expect(priceChip).toContainText("₦100,000");
+      await priceChip.click();
+      await expect(priceChip).toHaveAttribute("aria-expanded", "true");
       await expect(page.getByRole("slider", { name: "Maximum price" })).toHaveAttribute(
         "aria-valuenow",
         "100000",
@@ -196,7 +216,7 @@ async function functionalFlows(browser) {
       const items = visible(
         page.getByRole("list", { name: "Products" }).getByRole("listitem"),
       );
-      await expect(items).toHaveCount(8);
+      await expect(items).toHaveCount(12);
       await page.getByRole("button", { name: /Load more/ }).click();
       await page.waitForURL(/page=2/);
       await expect(items).toHaveCount(16);
@@ -213,19 +233,49 @@ async function functionalFlows(browser) {
       await page.waitForURL(`${BASE_URL}/shop`);
       await expect(
         visible(page.getByRole("list", { name: "Products" }).getByRole("listitem")),
-      ).toHaveCount(8);
+      ).toHaveCount(12);
     });
 
-    await check("header search navigates to /shop?q=", async () => {
-      await page.goto(BASE_URL, { waitUntil: "networkidle" });
-      const search = page.getByRole("searchbox", { name: "Search products" });
-      await search.fill("lantern");
-      await search.press("Enter");
-      await page.waitForURL(/\/shop\?q=lantern/);
-      await expect(
-        page.getByRole("heading", { name: "Harbor Rechargeable Lantern" }),
-      ).toBeVisible();
-    });
+    await check(
+      "instant search: results as you type, arrows + Enter open one",
+      async () => {
+        await page.goto(BASE_URL, { waitUntil: "networkidle" });
+        const search = page.getByRole("combobox", { name: "Search products" });
+        await search.fill("lamp");
+        await expect(search).toHaveAttribute("aria-expanded", "true");
+        const options = page
+          .getByRole("listbox", { name: "Matching products" })
+          .getByRole("option");
+        await expect(options.first()).toContainText("Halden Table Lamp");
+        await search.press("ArrowDown");
+        await expect(options.first()).toHaveAttribute("aria-selected", "true");
+        const activeId = await search.getAttribute("aria-activedescendant");
+        expect(activeId).toBe(await options.first().getAttribute("id"));
+        await search.press("Enter");
+        await page.waitForURL(/\/shop\/halden-table-lamp$/);
+        await expect(
+          page.getByRole("heading", { level: 1, name: "Halden Table Lamp" }),
+        ).toBeVisible();
+      },
+    );
+
+    await check(
+      "instant search: Escape clears, Enter with no pick goes to /shop?q=",
+      async () => {
+        const search = page.getByRole("combobox", { name: "Search products" });
+        await search.fill("zzz");
+        await expect(page.getByText("Nothing matches “zzz”.")).toBeVisible();
+        await search.press("Escape");
+        await expect(search).toHaveValue("");
+        await expect(search).toHaveAttribute("aria-expanded", "false");
+        await search.fill("lantern");
+        await search.press("Enter");
+        await page.waitForURL(/\/shop\?q=lantern/);
+        await expect(
+          page.getByRole("heading", { name: "Harbor Rechargeable Lantern" }),
+        ).toBeVisible();
+      },
+    );
 
     await check("no console errors during shop flows", async () => {
       if (errors.length) throw new Error(errors.join("\n"));
@@ -243,7 +293,7 @@ async function functionalFlows(browser) {
 
     await check("add to cart with a variant and quantity updates the badge", async () => {
       await page.getByText("Sage", { exact: true }).click();
-      await expect(page.getByRole("img", { name: /in Sage/ })).toBeVisible();
+      await expect(page.getByRole("radio", { name: "Sage" })).toBeChecked();
       await page
         .getByRole("button", { name: "Increase quantity of Aster Ceramic Vase" })
         .click();
@@ -413,16 +463,19 @@ async function functionalFlows(browser) {
     },
   );
 
-  await check("mobile filters toggle at 768px", async () => {
+  await check("price panel opens, filters and shows the range on the chip", async () => {
     const { context, page } = await openPage(browser, { width: 768, theme: "dark" });
     await page.goto(`${BASE_URL}/shop`, { waitUntil: "networkidle" });
-    const toggle = page.getByRole("button", { name: /^Filters/ });
-    await expect(page.getByRole("complementary", { name: "Filters" })).toBeHidden();
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await page.getByRole("button", { name: "Outdoor", exact: true }).click();
-    await page.waitForURL(/category=outdoor/);
-    await expect(toggle).toContainText("1 active");
+    const chip = page.getByRole("button", { name: /^Price/ });
+    await expect(chip).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("slider", { name: "Maximum price" })).toBeHidden();
+    await chip.click();
+    const max = page.getByRole("slider", { name: "Maximum price" });
+    await max.focus();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForURL(/max=110000/);
+    await expect(chip).toContainText("₦0 to ₦110,000");
     await noHorizontalOverflow(page);
     await context.close();
   });
@@ -463,9 +516,207 @@ async function functionalFlows(browser) {
   });
 }
 
+/** Sum of layout-shift scores not caused by recent input, since navigation. */
+async function cumulativeLayoutShift(page) {
+  return page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let total = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (!entry.hadRecentInput) total += entry.value;
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+        setTimeout(() => resolve(total), 500);
+      }),
+  );
+}
+
+async function interactionFlows(browser) {
+  console.log(
+    "\nInteractions: quick view, hover swap, saved, gallery, sticky bar, motion",
+  );
+
+  await check(
+    "quick view: choose a colour and add without leaving the grid",
+    async () => {
+      const { context, page, errors } = await openPage(browser, {
+        width: 1280,
+        theme: "light",
+      });
+      await page.goto(`${BASE_URL}/shop`, { waitUntil: "networkidle" });
+      const card = page.locator('article[data-product-id="prd_aster_vase"]');
+      await card.hover();
+      const trigger = card.getByRole("button", { name: "Quick view Aster Ceramic Vase" });
+      await trigger.click();
+      const dialog = page.getByRole("dialog", { name: "Aster Ceramic Vase" });
+      await expect(dialog).toBeVisible();
+      await dialog.getByText("Charcoal", { exact: true }).click();
+      await dialog.getByRole("button", { name: "Add to cart" }).click();
+      await expect(
+        page.getByText(/Added 1 × Aster Ceramic Vase \(Charcoal\)/),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect.poll(() => cartCount(page)).toBe(1);
+      await expect(trigger).toBeFocused();
+      if (errors.length) throw new Error(errors.join("\n"));
+      await context.close();
+    },
+  );
+
+  await check("hover swap: the in-use photo mounts on first hover only", async () => {
+    const { context, page } = await openPage(browser, { width: 1280, theme: "light" });
+    await page.goto(`${BASE_URL}/shop`, { waitUntil: "networkidle" });
+    const card = page.locator('article[data-product-id="prd_linen_throw"]');
+    await expect(card.locator('[data-photo="alt"]')).toHaveCount(0);
+    await card.hover();
+    await expect(card.locator('[data-photo="alt"]')).toHaveCount(1);
+    await context.close();
+  });
+
+  await check("saved items: toggle, persist across reloads, list and undo", async () => {
+    const { context, page, errors } = await openPage(browser, {
+      width: 375,
+      theme: "dark",
+    });
+    await page.goto(`${BASE_URL}/shop/ember-soy-candle`, { waitUntil: "networkidle" });
+    const save = visible(
+      page.getByRole("button", { name: "Save Ember Soy Candle" }),
+    ).first();
+    await expect(save).toHaveAttribute("aria-pressed", "false");
+    await save.click();
+    await expect(save).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Saved Ember Soy Candle.")).toBeVisible();
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(
+      visible(page.getByRole("button", { name: "Save Ember Soy Candle" })).first(),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.goto(`${BASE_URL}/saved`, { waitUntil: "networkidle" });
+    const list = page.getByRole("list", { name: "Saved products" });
+    await expect(list.getByRole("link", { name: "Ember Soy Candle" })).toBeVisible();
+    await list.getByRole("button", { name: "Save Ember Soy Candle" }).click();
+    await expect(page.getByRole("heading", { name: "Nothing saved yet" })).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(list.getByRole("link", { name: "Ember Soy Candle" })).toBeVisible();
+    await noHorizontalOverflow(page);
+    if (errors.length) throw new Error(errors.join("\n"));
+    await context.close();
+  });
+
+  await check(
+    "gallery: full-screen viewer zooms and switches with arrow keys",
+    async () => {
+      const { context, page, errors } = await openPage(browser, {
+        width: 1280,
+        theme: "dark",
+      });
+      await page.goto(`${BASE_URL}/shop/halden-table-lamp`, { waitUntil: "networkidle" });
+      await page
+        .getByRole("button", { name: "Open product photo 1 of 2 full screen" })
+        .click();
+      const viewer = page.getByRole("dialog", { name: "Halden Table Lamp" });
+      await expect(viewer).toBeVisible();
+      await expect(viewer.getByText(/Photo 1 of 2/)).toBeAttached();
+      await viewer.getByRole("button", { name: "Zoom in" }).click();
+      await expect(viewer.locator("[data-zoomed]")).toHaveCount(1);
+      await page.keyboard.press("ArrowRight");
+      await expect(viewer.getByText(/Photo 2 of 2/)).toBeAttached();
+      await expect(viewer.locator("[data-zoomed]")).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(viewer).toBeHidden();
+      if (errors.length) throw new Error(errors.join("\n"));
+      await context.close();
+    },
+  );
+
+  await check(
+    "phone: sticky add-to-cart bar appears after scrolling, adds, no CLS",
+    async () => {
+      const { context, page, errors } = await openPage(browser, {
+        width: 375,
+        theme: "light",
+      });
+      await page.goto(`${BASE_URL}/shop/folding-camp-stool`, {
+        waitUntil: "networkidle",
+      });
+      const bar = page.locator("[data-sticky-buy]");
+      await expect(bar).toBeHidden();
+      await page.mouse.wheel(0, 1600);
+      await expect(bar).toBeVisible();
+      await bar.getByRole("button", { name: "Add Folding Camp Stool to cart" }).click();
+      await expect.poll(() => cartCount(page)).toBe(1);
+      await page.mouse.wheel(0, -4000);
+      await expect(bar).toBeHidden();
+      const cls = await cumulativeLayoutShift(page);
+      if (cls > 0) throw new Error(`CLS ${cls}`);
+      if (errors.length) throw new Error(errors.join("\n"));
+      await context.close();
+    },
+  );
+
+  for (const motion of ["no-preference", "reduce"]) {
+    await check(
+      `motion ${motion}: fly-to-cart and grid animations ${motion === "reduce" ? "are skipped" : "run"}`,
+      async () => {
+        const { context, page, errors } = await openPage(browser, {
+          width: 1280,
+          theme: "light",
+          motion,
+        });
+        await page.goto(`${BASE_URL}/shop/trail-insulated-bottle`, {
+          waitUntil: "networkidle",
+        });
+        await page.evaluate(() => {
+          window.__ghosts = 0;
+          new MutationObserver((records) => {
+            for (const record of records)
+              for (const node of record.addedNodes)
+                if (node instanceof HTMLElement && node.style.position === "fixed")
+                  window.__ghosts += 1;
+          }).observe(document.body, { childList: true });
+        });
+        await page.getByRole("button", { name: "Add to cart" }).click();
+        await expect.poll(() => cartCount(page)).toBe(1);
+        const ghosts = await page.evaluate(() => window.__ghosts);
+        if (motion === "reduce" ? ghosts !== 0 : ghosts !== 1)
+          throw new Error(`Fly-to-cart clones: ${ghosts}`);
+
+        await page.goto(`${BASE_URL}/shop`, { waitUntil: "networkidle" });
+        await page.getByRole("button", { name: "Kitchen", exact: true }).click();
+        await page.waitForURL(/category=kitchen/);
+        const running = await page.evaluate(
+          () =>
+            document
+              .getAnimations()
+              .filter((a) => a.effect?.target?.closest?.('[aria-label="Products"]'))
+              .length,
+        );
+        if (motion === "reduce" ? running !== 0 : running === 0)
+          throw new Error(`Grid animations running: ${running}`);
+        if (errors.length) throw new Error(errors.join("\n"));
+        await context.close();
+      },
+    );
+  }
+
+  for (const width of [375, 1280]) {
+    await check(`CLS is 0 on load at ${width}px (home, shop, product)`, async () => {
+      const { context, page } = await openPage(browser, { width, theme: "light" });
+      for (const path of ["/", "/shop", "/shop/aster-ceramic-vase", "/saved"]) {
+        await page.goto(BASE_URL + path, { waitUntil: "networkidle" });
+        const cls = await cumulativeLayoutShift(page);
+        if (cls > 0) throw new Error(`${path}: CLS ${cls}`);
+      }
+      await context.close();
+    });
+  }
+}
+
 const browser = await launch();
 try {
   await functionalFlows(browser);
+  await interactionFlows(browser);
   await auditMatrix(browser);
 } finally {
   await browser.close();

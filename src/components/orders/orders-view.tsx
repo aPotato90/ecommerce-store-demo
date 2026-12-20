@@ -102,7 +102,7 @@ export function OrdersView() {
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold">
                 Order{" "}
-                <span className="font-mono text-sm">{shortReference(order.id)}</span>
+                <span className="text-sm tabular-nums">{shortReference(order.id)}</span>
               </span>
               <StatusBadge status={order.status} />
             </span>

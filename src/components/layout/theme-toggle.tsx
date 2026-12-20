@@ -15,12 +15,17 @@ import {
 import { isTheme } from "@/lib/theme/theme";
 import { useTheme } from "@/lib/theme/use-theme";
 
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-lg" aria-label="Change colour theme">
+        <Button
+          variant="ghost"
+          size="icon"
+          className={className}
+          aria-label="Change colour theme"
+        >
           <SunIcon aria-hidden="true" className="dark:hidden" />
           <MoonIcon aria-hidden="true" className="hidden dark:block" />
         </Button>

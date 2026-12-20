@@ -158,7 +158,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-2xl font-semibold">
-            Order <span className="font-mono text-xl">{shortReference(order.id)}</span>
+            Order <span className="text-xl tabular-nums">{shortReference(order.id)}</span>
           </h2>
           <p className="text-sm text-muted-foreground">
             Placed {dateFormat.format(order.createdAt.toDate())}

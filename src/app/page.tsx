@@ -1,192 +1,202 @@
 import Link from "next/link";
-import { ArrowRightIcon, RotateCcwIcon, ShieldCheckIcon, TruckIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 
 import { ProductCard } from "@/components/product/product-card";
-import { ProductImage } from "@/components/product/product-image";
+import { ProductPhoto } from "@/components/product/product-photo";
+import { ScrollRow } from "@/components/shop/scroll-row";
 import { Button } from "@/components/ui/button";
-import { getFeaturedProducts, getProductBySlug } from "@/lib/shop/catalogue";
+import { formatPrice } from "@/lib/format";
+import {
+  getFeaturedProducts,
+  getProductBySlug,
+  getProductsByCategory,
+} from "@/lib/shop/catalogue";
+import { FLAT_SHIPPING, FREE_SHIPPING_THRESHOLD } from "@/lib/shop/pricing";
 import {
   CATEGORIES,
   CATEGORY_BLURBS,
   CATEGORY_LABELS,
   type Category,
+  type Product,
 } from "@/lib/shop/types";
 
-const CATEGORY_COVERS: Record<Category, string> = {
-  home: "halden-table-lamp",
-  kitchen: "speckled-stoneware-mug-pair",
-  desk: "meridian-desk-clock",
-  outdoor: "waxed-canvas-daypack",
-};
+/** The hero mosaic: three columns, the middle one offset, running off the right edge. */
+const MOSAIC: string[][] = [
+  ["halden-table-lamp", "speckled-stoneware-mug-pair"],
+  ["aster-ceramic-vase", "waxed-canvas-daypack", "walnut-monitor-riser"],
+  ["slow-morning-pour-over-set", "harbor-rechargeable-lantern"],
+];
 
-const trustPoints = [
+/** Each room is a full colour field; text, links and focus rings take the room's ink. */
+function roomStyle(category: Category): React.CSSProperties {
+  const field = `var(--room-${category})`;
+  const ink = `var(--room-${category}-ink)`;
+  return {
+    background: field,
+    color: ink,
+    ["--muted-foreground" as string]: `color-mix(in srgb, ${ink} 82%, ${field})`,
+    ["--ring" as string]: ink,
+  };
+}
+
+const facts = [
   {
-    icon: TruckIcon,
-    title: "Free shipping over ₦75,000",
-    body: "A flat ₦3,500 below that. (Nothing actually ships: it's a demo.)",
+    title: `Free delivery from ${formatPrice(FREE_SHIPPING_THRESHOLD).replace(".00", "")}`,
+    body: `Below that, a flat ${formatPrice(FLAT_SHIPPING).replace(".00", "")}. In this demo nothing actually ships.`,
   },
   {
-    icon: RotateCcwIcon,
-    title: "30-day returns",
-    body: "A fictional policy for a fictional shop, but the UI is real.",
+    title: "30 days to change your mind",
+    body: "A fictional returns policy for a fictional shop. The cart and checkout are real code.",
   },
   {
-    icon: ShieldCheckIcon,
-    title: "Secure test checkout",
-    body: "Payments run through Paystack in test mode only. No real money moves.",
+    title: "Test-mode checkout",
+    body: "Payments run through Paystack in test mode, in naira. No real money moves.",
   },
 ];
 
+function MosaicTile({ product, priority }: { product: Product; priority?: boolean }) {
+  return (
+    <Link
+      href={`/shop/${product.slug}`}
+      className="group/tile block"
+      tabIndex={-1}
+      aria-hidden="true"
+    >
+      <ProductPhoto
+        product={product}
+        decorative
+        priority={priority}
+        sizes="(min-width: 768px) 17vw, 40vw"
+        imageClassName="transition-transform duration-500 ease-(--ease-out-quint) group-hover/tile:scale-[1.03] motion-reduce:transform-none"
+      />
+    </Link>
+  );
+}
+
 export default function HomePage() {
   const featured = getFeaturedProducts();
-  const heroProducts = [
-    "aster-ceramic-vase",
-    "slow-morning-pour-over-set",
-    "trail-insulated-bottle",
-  ]
-    .map((slug) => getProductBySlug(slug))
-    .filter((product) => product !== undefined);
+  const mosaic = MOSAIC.map((column) =>
+    column.map((slug) => getProductBySlug(slug)).filter((p) => p !== undefined),
+  );
 
   return (
     <>
-      <section
-        aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b"
-      >
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-20 lg:px-8">
-          <div className="space-y-6">
-            <p className="inline-flex items-center rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              The autumn edit · A portfolio demo store
-            </p>
-            <h1
-              id="hero-heading"
-              className="text-4xl leading-[1.05] font-semibold sm:text-5xl lg:text-6xl"
-            >
-              Well-made goods for slow mornings and long weekends.
+      <section aria-labelledby="hero-heading" className="overflow-hidden">
+        <div className="wrap grid items-center gap-10 pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:pt-16">
+          <div className="grid max-w-xl gap-6">
+            <h1 id="hero-heading" className="text-display">
+              Things worth keeping.
             </h1>
-            <p className="max-w-prose text-lg text-muted-foreground">
-              Kestrel &amp; Co. gathers small-batch homeware, kitchen tools, desk
-              essentials and outdoor gear that are built to be used every day and kept for
-              years.
+            <p className="text-lead max-w-md text-muted-foreground">
+              Small-batch goods for the home, kitchen, desk and outdoors, made to be used
+              every day.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-11 px-5 text-base">
+              <Button asChild size="lg">
                 <Link href="/shop">
-                  Shop the collection <ArrowRightIcon aria-hidden="true" />
+                  Shop everything <ArrowRightIcon aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-11 px-5 text-base">
-                <Link href="/shop?sort=rating">See top rated</Link>
+              <Button asChild size="lg" variant="outline">
+                <Link href="#rooms">Shop by room</Link>
               </Button>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4" aria-hidden="true">
-            {heroProducts[0] && (
-              <ProductImage
-                product={heroProducts[0]}
-                alt=""
-                className="row-span-2 aspect-auto h-full rounded-2xl"
-              />
-            )}
-            {heroProducts.slice(1).map((product) => (
-              <ProductImage
-                key={product.id}
-                product={product}
-                alt=""
-                className="rounded-2xl"
-              />
+          <div className="-mr-[18vw] grid grid-cols-3 items-start gap-2 md:-mr-[12vw] md:gap-3">
+            {mosaic.map((column, i) => (
+              <div
+                key={i}
+                className={
+                  i === 1 ? "grid gap-2 md:gap-3" : "mt-10 grid gap-2 md:mt-16 md:gap-3"
+                }
+              >
+                {column.map((product, j) => (
+                  <MosaicTile
+                    key={product.id}
+                    product={product}
+                    priority={i === 1 && j === 0}
+                  />
+                ))}
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section aria-label="Why shop with us" className="border-b bg-muted/40">
-        <ul className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-3 sm:px-6 lg:px-8">
-          {trustPoints.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="flex gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Icon aria-hidden="true" className="size-5" />
-              </span>
-              <div>
-                <p className="font-semibold">{title}</p>
-                <p className="text-sm text-muted-foreground">{body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section
-        aria-labelledby="featured-heading"
-        className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
-      >
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <h2 id="featured-heading" className="text-2xl font-semibold sm:text-3xl">
-              Featured this season
-            </h2>
-            <p className="mt-1 text-muted-foreground">
-              Customer favourites, freshly restocked.
-            </p>
-          </div>
-          <Link
-            href="/shop"
-            className="hidden shrink-0 items-center gap-1 rounded-sm text-sm font-medium text-primary hover:underline sm:inline-flex"
-          >
-            View all products <ArrowRightIcon aria-hidden="true" className="size-4" />
-          </Link>
+      <section aria-labelledby="season-heading" className="section-gap">
+        <div className="wrap mb-2 flex items-end justify-between gap-4 md:-mb-12">
+          <h2 id="season-heading" className="text-title">
+            Picked for this season
+          </h2>
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {featured.slice(0, 8).map((product) => (
-            <li key={product.id} className="flex">
-              <ProductCard product={product} />
+        <ScrollRow label="Picked for this season">
+          {featured.map((product) => (
+            <li
+              key={product.id}
+              className="flex w-[68vw] shrink-0 snap-start sm:w-[42vw] md:w-[30vw] lg:w-[22vw]"
+            >
+              <ProductCard
+                product={product}
+                sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 68vw"
+              />
             </li>
           ))}
-        </ul>
-        <Button asChild variant="outline" className="mt-6 w-full sm:hidden">
-          <Link href="/shop">View all products</Link>
-        </Button>
+        </ScrollRow>
       </section>
 
-      <section
-        aria-labelledby="categories-heading"
-        className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8"
-      >
-        <h2 id="categories-heading" className="mb-6 text-2xl font-semibold sm:text-3xl">
-          Shop by category
-        </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORIES.map((category) => {
-            const cover = getProductBySlug(CATEGORY_COVERS[category]);
-            return (
-              <li key={category}>
-                <Link
-                  href={`/shop?category=${category}`}
-                  className="group block overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md"
-                >
-                  {cover && (
-                    <ProductImage
-                      product={cover}
-                      alt=""
-                      className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  )}
-                  <span className="block p-4">
-                    <span className="flex items-center justify-between font-heading text-xl font-semibold">
+      <div id="rooms" className="section-gap scroll-mt-20">
+        <h2 className="sr-only">Shop by room</h2>
+        {CATEGORIES.map((category) => {
+          const items = getProductsByCategory(category).slice(0, 4);
+          return (
+            <section
+              key={category}
+              aria-labelledby={`room-${category}`}
+              style={roomStyle(category)}
+              className="py-14 md:py-20"
+            >
+              <div className="wrap">
+                <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-12">
+                  <div className="grid max-w-xl gap-3">
+                    <h3 id={`room-${category}`} className="text-title">
                       {CATEGORY_LABELS[category]}
-                      <ArrowRightIcon
-                        aria-hidden="true"
-                        className="size-5 text-primary transition-transform group-hover:translate-x-1"
-                      />
-                    </span>
-                    <span className="mt-1 block text-sm text-muted-foreground">
+                    </h3>
+                    <p className="text-lead text-muted-foreground">
                       {CATEGORY_BLURBS[category]}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/shop?category=${category}`}
+                    className="inline-flex h-11 items-center gap-2 rounded-full px-5 font-medium ring-1 ring-current transition-colors hover:bg-[color-mix(in_srgb,currentColor_12%,transparent)]"
+                  >
+                    All {CATEGORY_LABELS[category].toLowerCase()}
+                    <ArrowRightIcon aria-hidden="true" className="size-4" />
+                  </Link>
+                </div>
+                <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-4">
+                  {items.map((product) => (
+                    <li key={product.id} className="flex">
+                      <ProductCard product={product} headingLevel="h4" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <section aria-labelledby="delivery-heading" className="wrap section-gap">
+        <h2 id="delivery-heading" className="text-title mb-10 max-w-xl">
+          Delivery and returns
+        </h2>
+        <ul className="grid gap-8 md:grid-cols-3">
+          {facts.map((fact) => (
+            <li key={fact.title} className="grid content-start gap-2">
+              <p className="text-2xl font-medium tracking-[-0.02em]">{fact.title}</p>
+              <p className="text-muted-foreground">{fact.body}</p>
+            </li>
+          ))}
         </ul>
       </section>
     </>

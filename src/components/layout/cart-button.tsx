@@ -12,17 +12,19 @@ export function CartButton() {
   return (
     <Button
       variant="ghost"
-      size="icon-lg"
+      size="icon"
       className="relative"
       onClick={() => setOpen(true)}
       aria-label={`Open cart, ${pluralize(count, "item")}`}
       aria-haspopup="dialog"
+      data-cart-target=""
     >
       <ShoppingBagIcon aria-hidden="true" />
       {hydrated && count > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[0.65rem] leading-none font-semibold text-primary-foreground tabular-nums"
+          data-cart-count=""
+          className="absolute top-0.5 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] leading-none font-semibold text-brand-foreground tabular-nums"
         >
           {count > 99 ? "99+" : count}
         </span>

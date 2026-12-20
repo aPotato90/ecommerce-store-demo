@@ -26,8 +26,10 @@ export function CartDrawer() {
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
       <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
-        <SheetHeader className="border-b">
-          <SheetTitle className="font-heading text-xl">Your cart</SheetTitle>
+        <SheetHeader className="px-5 pt-5">
+          <SheetTitle className="text-2xl font-medium tracking-[-0.025em]">
+            Your cart
+          </SheetTitle>
           <SheetDescription>
             {totals.itemCount === 0
               ? "Your cart is empty."
@@ -50,10 +52,10 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="border-b px-4 py-3">
+            <div className="mx-5 rounded-2xl bg-secondary px-4 py-3">
               <FreeShippingProgress subtotal={totals.subtotal} />
             </div>
-            <ul className="flex-1 divide-y overflow-y-auto px-4" aria-label="Cart items">
+            <ul className="flex-1 overflow-y-auto px-5" aria-label="Cart items">
               {totals.lines.map((line) => (
                 <CartLineItem
                   key={line.key}
@@ -64,19 +66,19 @@ export function CartDrawer() {
                 />
               ))}
             </ul>
-            <SheetFooter className="gap-3 border-t">
+            <SheetFooter className="gap-3 bg-card p-5">
               <CartSummary totals={totals} />
               <Button asChild size="lg" className="h-11 w-full text-base">
                 <Link href="/checkout" onClick={close}>
                   Checkout
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="h-10 w-full">
+              <Button asChild variant="outline" size="lg" className="h-11 w-full">
                 <Link href="/cart" onClick={close}>
                   View cart
                 </Link>
               </Button>
-              <p className="text-center text-xs text-muted-foreground">
+              <p className="text-center text-[0.875rem] text-muted-foreground">
                 Demo store: no real orders are placed.
               </p>
             </SheetFooter>

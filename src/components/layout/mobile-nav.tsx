@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import { mainNav, siteConfig } from "@/lib/site";
 
-import { HeaderSearch } from "./header-search";
+import { ThemeToggle } from "./theme-toggle";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -24,23 +24,15 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="md:hidden"
-          aria-label="Open menu"
-        >
+        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
           <MenuIcon aria-hidden="true" />
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-[85%] max-w-xs">
-        <SheetHeader className="border-b">
+        <SheetHeader className="pt-5">
           <SheetTitle className="font-heading text-lg">{siteConfig.name}</SheetTitle>
           <SheetDescription>Browse the demo catalogue.</SheetDescription>
         </SheetHeader>
-        <div className="px-4">
-          <HeaderSearch id="mobile-search" onSubmit={close} />
-        </div>
         <nav aria-label="Mobile">
           <ul className="flex flex-col px-2">
             {mainNav.map((item) => (
@@ -48,7 +40,7 @@ export function MobileNav() {
                 <Link
                   href={item.href}
                   onClick={close}
-                  className="flex rounded-md px-3 py-3 text-base font-medium hover:bg-muted"
+                  className="flex rounded-full px-4 py-3 text-lg font-medium hover:bg-secondary"
                 >
                   {item.label}
                 </Link>
@@ -58,23 +50,36 @@ export function MobileNav() {
               <Link
                 href="/orders"
                 onClick={close}
-                className="flex rounded-md px-3 py-3 text-base font-medium hover:bg-muted"
+                className="flex rounded-full px-4 py-3 text-lg font-medium hover:bg-secondary"
               >
                 Your orders
               </Link>
             </li>
             <li>
               <Link
+                href="/saved"
+                onClick={close}
+                className="flex rounded-full px-4 py-3 text-lg font-medium hover:bg-secondary"
+              >
+                Saved
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/cart"
                 onClick={close}
-                className="flex rounded-md px-3 py-3 text-base font-medium hover:bg-muted"
+                className="flex rounded-full px-4 py-3 text-lg font-medium hover:bg-secondary"
               >
                 Cart
               </Link>
             </li>
           </ul>
         </nav>
-        <p className="mt-auto p-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 px-6 sm:hidden">
+          <span className="text-[0.9375rem] text-muted-foreground">Theme</span>
+          <ThemeToggle />
+        </div>
+        <p className="mt-auto p-4 text-[0.9375rem] text-muted-foreground">
           {siteConfig.disclaimer}
         </p>
       </SheetContent>
