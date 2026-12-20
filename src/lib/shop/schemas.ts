@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { CATEGORIES, VISUAL_KINDS } from "./types";
+import { CATEGORIES } from "./types";
 
 /** Most of any single line a shopper can add, even when stock is higher. */
 export const MAX_QUANTITY_PER_LINE = 10;
@@ -26,8 +26,6 @@ export const productSchema = z.object({
   price: z.number().int().positive(),
   category: z.enum(CATEGORIES),
   tags: z.array(z.string().min(1).max(30)).max(8),
-  rating: z.number().min(1).max(5),
-  reviewCount: z.number().int().nonnegative(),
   stock: z.number().int().nonnegative(),
   featured: z.boolean(),
   variants: z
@@ -36,12 +34,6 @@ export const productSchema = z.object({
       options: z.array(variantOptionSchema).length(3),
     })
     .optional(),
-  visual: z.object({
-    kind: z.enum(VISUAL_KINDS),
-    background: z.tuple([hexColour, hexColour]),
-    body: hexColour,
-    accent: hexColour,
-  }),
 });
 
 export const catalogueSchema = z.array(productSchema);

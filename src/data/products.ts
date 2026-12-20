@@ -2,8 +2,8 @@ import type { Product } from "@/lib/shop/types";
 
 /**
  * The server-side source of truth for the (entirely fictional) Kestrel & Co. catalogue.
- * Prices are integers in kobo (₦1 = 100 kobo), e.g. 1_850_000 = ₦18,500. Product visuals
- * are generated in code by `ProductImage`.
+ * Prices are integers in kobo (₦1 = 100 kobo), e.g. 1_850_000 = ₦18,500. Product photos
+ * live in `src/data/product-photos.ts`.
  */
 export const products: Product[] = [
   // --- Home -------------------------------------------------------------------------
@@ -22,8 +22,6 @@ export const products: Product[] = [
     price: 1_850_000,
     category: "home",
     tags: ["ceramic", "decor", "handmade"],
-    rating: 4.8,
-    reviewCount: 126,
     stock: 18,
     featured: true,
     variants: {
@@ -33,12 +31,6 @@ export const products: Product[] = [
         { id: "sage", label: "Sage", swatch: "#9cae94" },
         { id: "charcoal", label: "Charcoal", swatch: "#4a4a4f" },
       ],
-    },
-    visual: {
-      kind: "vase",
-      background: ["#f4ece1", "#e7d8c4"],
-      body: "#d8c3a5",
-      accent: "#8a6f4e",
     },
   },
   {
@@ -52,8 +44,6 @@ export const products: Product[] = [
     price: 4_500_000,
     category: "home",
     tags: ["linen", "textiles", "bedroom"],
-    rating: 4.6,
-    reviewCount: 88,
     stock: 12,
     featured: false,
     variants: {
@@ -63,12 +53,6 @@ export const products: Product[] = [
         { id: "clay", label: "Clay", swatch: "#c07a5a" },
         { id: "slate", label: "Slate", swatch: "#5f6b78" },
       ],
-    },
-    visual: {
-      kind: "throw",
-      background: ["#efe9df", "#dcd2c2"],
-      body: "#d9cdb8",
-      accent: "#9a8a72",
     },
   },
   {
@@ -86,8 +70,6 @@ export const products: Product[] = [
     price: 950_000,
     category: "home",
     tags: ["candle", "fragrance", "gift"],
-    rating: 4.7,
-    reviewCount: 214,
     stock: 40,
     featured: true,
     variants: {
@@ -97,12 +79,6 @@ export const products: Product[] = [
         { id: "medium", label: "Medium (300 g)" },
         { id: "large", label: "Large (480 g)" },
       ],
-    },
-    visual: {
-      kind: "candle",
-      background: ["#f6e7d6", "#ecd2b6"],
-      body: "#b4743a",
-      accent: "#f3ead9",
     },
   },
   {
@@ -120,8 +96,6 @@ export const products: Product[] = [
     price: 6_800_000,
     category: "home",
     tags: ["lighting", "lamp", "bedroom"],
-    rating: 4.5,
-    reviewCount: 61,
     stock: 3,
     featured: true,
     variants: {
@@ -131,12 +105,6 @@ export const products: Product[] = [
         { id: "terracotta", label: "Terracotta", swatch: "#c1653f" },
         { id: "forest", label: "Forest", swatch: "#3f5b48" },
       ],
-    },
-    visual: {
-      kind: "lamp",
-      background: ["#f1ebe2", "#e1d6c6"],
-      body: "#ece3d0",
-      accent: "#a88d6a",
     },
   },
 
@@ -156,16 +124,8 @@ export const products: Product[] = [
     price: 3_200_000,
     category: "kitchen",
     tags: ["coffee", "glass", "brewing"],
-    rating: 4.9,
-    reviewCount: 302,
     stock: 25,
     featured: true,
-    visual: {
-      kind: "pourover",
-      background: ["#e6eef0", "#cfdde1"],
-      body: "#7a4f32",
-      accent: "#d9e6ea",
-    },
   },
   {
     id: "prd_stoneware_mugs",
@@ -182,8 +142,6 @@ export const products: Product[] = [
     price: 1_650_000,
     category: "kitchen",
     tags: ["ceramic", "coffee", "tea"],
-    rating: 4.7,
-    reviewCount: 175,
     stock: 30,
     featured: false,
     variants: {
@@ -193,12 +151,6 @@ export const products: Product[] = [
         { id: "ocean", label: "Ocean", swatch: "#4f7a8c" },
         { id: "rust", label: "Rust", swatch: "#a8552f" },
       ],
-    },
-    visual: {
-      kind: "mug",
-      background: ["#f2eee8", "#e0d8cc"],
-      body: "#eee9e0",
-      accent: "#6c645a",
     },
   },
   {
@@ -216,8 +168,6 @@ export const products: Product[] = [
     price: 3_850_000,
     category: "kitchen",
     tags: ["wood", "prep", "serving"],
-    rating: 4.8,
-    reviewCount: 97,
     stock: 14,
     featured: true,
     variants: {
@@ -227,12 +177,6 @@ export const products: Product[] = [
         { id: "m", label: "Medium (40 × 28 cm)" },
         { id: "l", label: "Large (50 × 35 cm)" },
       ],
-    },
-    visual: {
-      kind: "board",
-      background: ["#f3ebdd", "#e4d3b8"],
-      body: "#b98a56",
-      accent: "#8a6234",
     },
   },
   {
@@ -250,16 +194,8 @@ export const products: Product[] = [
     price: 4_200_000,
     category: "kitchen",
     tags: ["tea", "coffee", "stovetop"],
-    rating: 4.4,
-    reviewCount: 52,
     stock: 0,
     featured: false,
-    visual: {
-      kind: "kettle",
-      background: ["#f4e6dc", "#e9cfbd"],
-      body: "#b8693e",
-      accent: "#5a3b26",
-    },
   },
 
   // --- Desk -------------------------------------------------------------------------
@@ -274,8 +210,6 @@ export const products: Product[] = [
     price: 500_000,
     category: "desk",
     tags: ["paper", "stationery", "gift"],
-    rating: 4.6,
-    reviewCount: 143,
     stock: 60,
     featured: false,
     variants: {
@@ -285,12 +219,6 @@ export const products: Product[] = [
         { id: "navy", label: "Navy", swatch: "#2f3e5c" },
         { id: "moss", label: "Moss", swatch: "#6a7a4a" },
       ],
-    },
-    visual: {
-      kind: "notebook",
-      background: ["#efece6", "#dcd6cb"],
-      body: "#b8946a",
-      accent: "#f7f3ea",
     },
   },
   {
@@ -304,16 +232,8 @@ export const products: Product[] = [
     price: 12_000_000,
     category: "desk",
     tags: ["wood", "ergonomics", "organisation"],
-    rating: 4.7,
-    reviewCount: 84,
     stock: 9,
     featured: true,
-    visual: {
-      kind: "riser",
-      background: ["#ebe7e1", "#d6cfc4"],
-      body: "#6b4a33",
-      accent: "#2b2b2e",
-    },
   },
   {
     id: "prd_felt_mat",
@@ -326,8 +246,6 @@ export const products: Product[] = [
     price: 2_400_000,
     category: "desk",
     tags: ["wool", "organisation", "workspace"],
-    rating: 4.5,
-    reviewCount: 66,
     stock: 22,
     featured: false,
     variants: {
@@ -337,12 +255,6 @@ export const products: Product[] = [
         { id: "charcoal", label: "Charcoal", swatch: "#3d3e42" },
         { id: "ochre", label: "Ochre", swatch: "#c79a3a" },
       ],
-    },
-    visual: {
-      kind: "mat",
-      background: ["#eeece9", "#d9d6d1"],
-      body: "#8d8e92",
-      accent: "#c7b299",
     },
   },
   {
@@ -360,16 +272,8 @@ export const products: Product[] = [
     price: 1_950_000,
     category: "desk",
     tags: ["clock", "wood", "workspace"],
-    rating: 4.3,
-    reviewCount: 39,
     stock: 16,
     featured: false,
-    visual: {
-      kind: "clock",
-      background: ["#e9eef0", "#d3dde2"],
-      body: "#d9c4a0",
-      accent: "#26303a",
-    },
   },
 
   // --- Outdoor ----------------------------------------------------------------------
@@ -388,8 +292,6 @@ export const products: Product[] = [
     price: 1_450_000,
     category: "outdoor",
     tags: ["hydration", "travel", "steel"],
-    rating: 4.8,
-    reviewCount: 410,
     stock: 50,
     featured: true,
     variants: {
@@ -399,12 +301,6 @@ export const products: Product[] = [
         { id: "summit", label: "Summit Orange", swatch: "#d9682f" },
         { id: "pine", label: "Pine", swatch: "#2f5141" },
       ],
-    },
-    visual: {
-      kind: "bottle",
-      background: ["#e4eef0", "#c9dce0"],
-      body: "#a9c6cf",
-      accent: "#2a3a40",
     },
   },
   {
@@ -418,8 +314,6 @@ export const products: Product[] = [
     price: 5_600_000,
     category: "outdoor",
     tags: ["bag", "travel", "canvas"],
-    rating: 4.6,
-    reviewCount: 118,
     stock: 7,
     featured: true,
     variants: {
@@ -429,12 +323,6 @@ export const products: Product[] = [
         { id: "tan", label: "Tan", swatch: "#b08a5a" },
         { id: "black", label: "Black", swatch: "#2a2a2c" },
       ],
-    },
-    visual: {
-      kind: "backpack",
-      background: ["#ecebe1", "#d8d5c3"],
-      body: "#6b6b3e",
-      accent: "#3e3a2c",
     },
   },
   {
@@ -452,8 +340,6 @@ export const products: Product[] = [
     price: 2_750_000,
     category: "outdoor",
     tags: ["lighting", "camping", "rechargeable"],
-    rating: 4.5,
-    reviewCount: 73,
     stock: 19,
     featured: false,
     variants: {
@@ -463,12 +349,6 @@ export const products: Product[] = [
         { id: "slate", label: "Slate", swatch: "#4f5964" },
         { id: "signal", label: "Signal Red", swatch: "#b6402f" },
       ],
-    },
-    visual: {
-      kind: "lantern",
-      background: ["#efe9de", "#dcd0bb"],
-      body: "#cdb994",
-      accent: "#f6d48a",
     },
   },
   {
@@ -486,8 +366,6 @@ export const products: Product[] = [
     price: 2_200_000,
     category: "outdoor",
     tags: ["camping", "wood", "seating"],
-    rating: 4.2,
-    reviewCount: 28,
     stock: 11,
     featured: false,
     variants: {
@@ -497,12 +375,6 @@ export const products: Product[] = [
         { id: "tall", label: "Tall (+8 cm)" },
         { id: "kids", label: "Kids" },
       ],
-    },
-    visual: {
-      kind: "stool",
-      background: ["#eef0e6", "#d8dccb"],
-      body: "#c9a978",
-      accent: "#4f5a3a",
     },
   },
 ];

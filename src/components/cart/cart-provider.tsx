@@ -19,6 +19,7 @@ import {
   subscribeCart,
 } from "@/lib/cart/cart-store";
 import { pluralize } from "@/lib/format";
+import { bumpCartCount, flyToBag } from "@/lib/motion/motion";
 import {
   cartLineKey,
   maxQuantityFor,
@@ -36,7 +37,16 @@ type CartContextValue = {
   hydrated: boolean;
   isOpen: boolean;
   setOpen: (open: boolean) => void;
-  addItem: (product: Product, variantId: string | null, quantity: number) => void;
+  /**
+   * Adds to the cart and returns true if anything was added. `origin` is the element the
+   * fly-to-cart animation starts from (usually the product photo).
+   */
+  addItem: (
+    product: Product,
+    variantId: string | null,
+    quantity: number,
+    origin?: Element | null,
+  ) => boolean;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   /** Empties the cart, e.g. after a verified payment. */
@@ -79,7 +89,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [hydrated, totals.itemCount]);
 
   const addItem = useCallback(
-    (product: Product, variantId: string | null, quantity: number) => {
+    (
+      product: Product,
+      variantId: string | null,
+      quantity: number,
+      origin?: Element | null,
+    ) => {
       const max = maxQuantityFor(product);
       const key = cartLineKey(product.id, variantId);
       const current = getCartSnapshot().find(
@@ -98,14 +113,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             ? `${product.name} is sold out.`
             : `You already have the maximum of ${max} ${name} in your cart.`,
         );
-        return;
+        return false;
       }
 
       if (!current && getCartSnapshot().length >= MAX_CART_LINES) {
         toast.warning(
           `Your cart can hold up to ${MAX_CART_LINES} different items. Remove one to add another.`,
         );
-        return;
+        return false;
       }
 
       setCartItems((cart) =>
@@ -125,6 +140,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             : undefined,
         action: { label: "View cart", onClick: () => setOpen(true) },
       });
+      if (origin) flyToBag(origin);
+      else bumpCartCount();
+      return true;
     },
     [],
   );

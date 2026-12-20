@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 
 import { ProductCard } from "@/components/product/product-card";
-import { Rating } from "@/components/product/rating";
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
@@ -14,6 +13,7 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/lib/shop/catalogue";
+import { FLAT_SHIPPING, FREE_SHIPPING_THRESHOLD } from "@/lib/shop/pricing";
 import { CATEGORY_LABELS } from "@/lib/shop/types";
 
 export function generateStaticParams() {
@@ -39,7 +39,7 @@ export async function generateMetadata({
 // depends on the URL, so it resolves inside a Suspense boundary.
 export default function ProductPage({ params }: PageProps<"/shop/[slug]">) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="wrap pt-6 md:pt-10">
       <Suspense fallback={<ProductPageSkeleton />}>
         <ProductDetails params={params} />
       </Suspense>
@@ -51,8 +51,8 @@ function ProductPageSkeleton() {
   return (
     <div aria-busy="true">
       <Skeleton className="mb-6 h-4 w-48" />
-      <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
-        <Skeleton className="aspect-square w-full rounded-2xl" />
+      <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+        <Skeleton className="aspect-[4/5] w-full rounded-none" />
         <div className="space-y-4">
           <Skeleton className="h-4 w-20" />
           <Skeleton className="h-10 w-3/4" />
@@ -80,14 +80,11 @@ async function ProductDetails({
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm">
+      <nav aria-label="Breadcrumb" className="mb-6 text-[0.9375rem]">
         <ol className="flex flex-wrap items-center gap-1 text-muted-foreground">
           <li>
-            <Link
-              href="/shop"
-              className="rounded-sm hover:text-foreground hover:underline"
-            >
-              All products
+            <Link href="/shop" className="rounded-sm hover:text-foreground">
+              Shop
             </Link>
           </li>
           <li aria-hidden="true">
@@ -96,7 +93,7 @@ async function ProductDetails({
           <li>
             <Link
               href={`/shop?category=${product.category}`}
-              className="rounded-sm hover:text-foreground hover:underline"
+              className="rounded-sm hover:text-foreground"
             >
               {categoryLabel}
             </Link>
@@ -112,67 +109,68 @@ async function ProductDetails({
         </ol>
       </nav>
 
-      <ProductPurchase product={product}>
-        <div className="space-y-3">
-          <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-            {categoryLabel}
-          </p>
-          <h1 className="text-3xl font-semibold sm:text-4xl">{product.name}</h1>
-          <p className="text-lg text-muted-foreground">{product.tagline}</p>
-          <Rating rating={product.rating} reviewCount={product.reviewCount} size="md" />
-          <p className="text-2xl font-semibold">
-            <span className="sr-only">Price: </span>
-            {formatPrice(product.price)}
-          </p>
+      <ProductPurchase
+        product={product}
+        intro={
+          <div className="grid gap-3">
+            <h1 className="text-title">{product.name}</h1>
+            <p className="text-2xl tabular-nums">
+              <span className="sr-only">Price: </span>
+              {formatPrice(product.price)}
+            </p>
+            <p className="text-lead text-muted-foreground">{product.tagline}</p>
+          </div>
+        }
+      >
+        <div className="grid gap-2">
+          <details className="group rounded-2xl bg-card" open>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
+              Details
+              <PlusIcon
+                aria-hidden="true"
+                className="size-5 transition-transform duration-200 group-open:rotate-45"
+              />
+            </summary>
+            <div className="grid gap-3 px-5 pb-5 text-muted-foreground">
+              <p>{product.description}</p>
+              <ul className="grid gap-1.5">
+                {product.details.map((detail) => (
+                  <li key={detail} className="flex gap-2">
+                    <CheckIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                    {detail}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+          <details className="group rounded-2xl bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
+              Delivery and returns
+              <PlusIcon
+                aria-hidden="true"
+                className="size-5 transition-transform duration-200 group-open:rotate-45"
+              />
+            </summary>
+            <div className="grid gap-2 px-5 pb-5 text-muted-foreground">
+              <p>
+                Free delivery on orders of {formatPrice(FREE_SHIPPING_THRESHOLD)} or more,
+                otherwise {formatPrice(FLAT_SHIPPING)}.
+              </p>
+              <p>
+                This is a demo store: nothing ships, and payments run in Paystack test
+                mode.
+              </p>
+            </div>
+          </details>
         </div>
       </ProductPurchase>
 
-      <section
-        aria-labelledby="details-heading"
-        className="mt-12 grid gap-8 md:grid-cols-2"
-      >
-        <div className="space-y-3">
-          <h2 id="details-heading" className="text-2xl font-semibold">
-            About this product
-          </h2>
-          <p className="leading-relaxed text-muted-foreground">{product.description}</p>
-        </div>
-        <div className="space-y-3">
-          <h2 className="text-2xl font-semibold">Details</h2>
-          <ul className="space-y-2">
-            {product.details.map((detail) => (
-              <li key={detail} className="flex gap-2 text-muted-foreground">
-                <CheckIcon
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-primary"
-                />
-                {detail}
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-muted-foreground">
-            Tags:{" "}
-            {product.tags.map((tag, i) => (
-              <span key={tag}>
-                <Link
-                  href={`/shop?q=${encodeURIComponent(tag)}`}
-                  className="rounded-sm underline underline-offset-4 hover:text-foreground"
-                >
-                  {tag}
-                </Link>
-                {i < product.tags.length - 1 && ", "}
-              </span>
-            ))}
-          </p>
-        </div>
-      </section>
-
       {related.length > 0 && (
-        <section aria-labelledby="related-heading" className="mt-16">
-          <h2 id="related-heading" className="mb-6 text-2xl font-semibold">
-            You might also like
+        <section aria-labelledby="related-heading" className="section-gap">
+          <h2 id="related-heading" className="text-title mb-8">
+            Goes well with
           </h2>
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4">
             {related.map((item) => (
               <li key={item.id} className="flex">
                 <ProductCard product={item} />

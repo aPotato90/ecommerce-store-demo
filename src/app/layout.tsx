@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Hanken_Grotesk } from "next/font/google";
 
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { SavedProvider } from "@/components/saved/saved-provider";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -15,12 +16,10 @@ import { themeInitScript } from "@/lib/theme/theme";
 
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
-  axes: ["opsz"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -44,8 +43,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf8f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1814" },
+    { media: "(prefers-color-scheme: light)", color: "#eceeeb" },
+    { media: "(prefers-color-scheme: dark)", color: "#141614" },
   ],
 };
 
@@ -55,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${hanken.variable} h-full antialiased`}
     >
       <head>
         {/* Applies the saved/system theme before first paint to avoid a flash. */}
@@ -64,20 +63,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
-          className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          className="sr-only z-50 rounded-full bg-primary px-5 py-2.5 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
         >
           Skip to content
         </a>
         <AuthProvider>
           <CartProvider>
-            <DemoBanner />
-            <SiteHeader />
-            <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-              {children}
-            </main>
-            <SiteFooter />
-            <CartDrawer />
-            <Toaster position="bottom-center" closeButton />
+            <SavedProvider>
+              <DemoBanner />
+              <SiteHeader />
+              <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+                {children}
+              </main>
+              <SiteFooter />
+              <CartDrawer />
+              <Toaster position="bottom-center" closeButton />
+            </SavedProvider>
           </CartProvider>
         </AuthProvider>
         <ThemeSync />

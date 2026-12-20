@@ -9,11 +9,16 @@ everything about it is fictional and no real money ever moves.
 
 - The brand is the fictional **"Kestrel & Co."**. Do not use "Northwind Goods" (a real company)
   or any other real brand, trademark or product name.
-- Products, reviews, people and addresses are fake. Emails use `example.com`.
+- Products, people and addresses are fake. Emails use `example.com`. No star ratings, review
+  counts or other invented social proof.
 - Every page shows the visible Demo banner (`DemoBanner` in the root layout) and the footer line
   **"Demo store. No real orders. Paystack test mode."**
-- Product visuals are generated in code (`ProductImage`, SVG/CSS). Never hotlink, download or
-  commit photos or any copyrighted imagery.
+- Product images are real stock photos that the owner downloads from Unsplash or Pexels, checks
+  for commercial use and adds to `public/products/` as `<slug>-main.jpg` / `<slug>-alt.jpg`
+  (4:5, see README "Product photos"). Each one is credited in `PHOTO_CREDITS`
+  (`src/data/product-photos.ts`) and listed on `/credits`. Never hotlink, and never download or
+  commit photos yourself. Until a photo is credited, `ProductPhoto` shows a labelled
+  placeholder of the same size.
 - Payments use **Paystack in test mode only** (NGN). Never process real payments: the server
   refuses any secret key that doesn't start with `sk_test_`.
 
@@ -70,7 +75,11 @@ everything about it is fictional and no real money ever moves.
 - Accessibility: semantic HTML and landmarks, full keyboard navigation, visible focus, WCAG AA
   contrast in both themes, labels for every control, live regions for cart updates, honour
   `prefers-reduced-motion`.
-- Mobile-first. Check layouts at 375, 768 and 1280 px with no horizontal overflow.
+- Mobile-first. Check layouts at 320, 375, 768 and 1280 px with no horizontal overflow.
+- Design ("Specimen shelf"): tokens in `globals.css`; Hanken Grotesk; pill buttons, square
+  tiles; room colours (`--room-*`) with their own ink. No eyebrows, hairlines, gradients,
+  resting shadows or monospace. Motion uses transform/opacity only and is skipped under
+  reduced motion (`src/lib/motion/motion.ts`).
 - Light/dark theme without a flash: the inline script in the root layout sets the theme class
   before paint; keep it in sync with `ThemeProvider`.
 - Components: shadcn/ui (Radix) in `src/components/ui`, app components in `src/components`.

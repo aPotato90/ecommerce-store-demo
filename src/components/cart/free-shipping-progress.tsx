@@ -13,8 +13,8 @@ export function FreeShippingProgress({ subtotal }: { subtotal: number }) {
 
   return (
     <div className="space-y-2">
-      <p className="flex items-center gap-2 text-sm">
-        <TruckIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+      <p className="flex items-center gap-2 text-[0.9375rem]">
+        <TruckIcon aria-hidden="true" className="size-4 shrink-0 text-brand" />
         <span>{label}</span>
       </p>
       <div
@@ -24,11 +24,11 @@ export function FreeShippingProgress({ subtotal }: { subtotal: number }) {
         aria-valuemax={100}
         aria-valuenow={percent}
         aria-valuetext={label}
-        className="h-2 overflow-hidden rounded-full bg-muted"
+        className="h-2 overflow-hidden rounded-full bg-background"
       >
         <div
-          className="h-full rounded-full bg-primary transition-[width] duration-500"
-          style={{ width: `${percent}%` }}
+          className="h-full origin-left rounded-full bg-brand transition-transform duration-500 ease-(--ease-out-quint)"
+          style={{ transform: `scaleX(${percent / 100})` }}
         />
       </div>
     </div>

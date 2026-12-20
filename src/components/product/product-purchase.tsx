@@ -1,133 +1,104 @@
 "use client";
 
-import { ShoppingBagIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useCart } from "@/components/cart/cart-provider";
-import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { Button } from "@/components/ui/button";
+import { formatPrice } from "@/lib/format";
 import { maxQuantityFor } from "@/lib/shop/catalogue";
 import type { Product } from "@/lib/shop/types";
 import { cn } from "@/lib/utils";
 
-import { ProductImage } from "./product-image";
-import { StockBadge } from "./stock-badge";
+import { BuyForm, type BuySelection } from "./buy-form";
+import { ProductGallery } from "./product-gallery";
 
 /**
- * Image + buy box. Lives in one client component so the illustration follows the selected
- * colour. Server-rendered product info is passed in as children.
+ * Gallery + buy box for the product page. Server-rendered copy comes in as `intro` (above
+ * the form) and `children` (below it). On phones a bar with the add button slides up once
+ * the main one scrolls out of view.
  */
 export function ProductPurchase({
   product,
+  intro,
   children,
 }: {
   product: Product;
-  children: React.ReactNode;
+  intro: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   const { addItem } = useCart();
   const options = product.variants?.options ?? [];
-  const [variantId, setVariantId] = useState<string | null>(options[0]?.id ?? null);
-  const [quantity, setQuantity] = useState(1);
-  const max = maxQuantityFor(product);
-  const soldOut = max === 0;
-  const selected = options.find((option) => option.id === variantId);
-  const variantName = product.variants?.kind === "size" ? "Size" : "Colour";
+  const [selection, setSelection] = useState<BuySelection>({
+    variantId: options[0]?.id ?? null,
+    quantity: 1,
+  });
+  const photoRef = useRef<HTMLDivElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  const soldOut = maxQuantityFor(product) === 0;
+  const variant = options.find((o) => o.id === selection.variantId);
+
+  useEffect(() => {
+    const button = addRef.current;
+    if (!button || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0 },
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
-      <div className="overflow-hidden rounded-2xl border md:sticky md:top-24 md:self-start">
-        <ProductImage
-          product={product}
-          variants={product.variants}
-          variantId={variantId}
-          alt={`Illustration of the ${product.name}${selected ? ` in ${selected.label}` : ""}`}
-        />
+    <>
+      <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+        <ProductGallery product={product} photoRef={photoRef} />
+        <div className="md:sticky md:top-24 md:self-start">
+          <div className="grid gap-6">
+            {intro}
+            <BuyForm
+              product={product}
+              selection={selection}
+              onSelectionChange={setSelection}
+              getOrigin={() => photoRef.current}
+              addButtonRef={addRef}
+            />
+            {children}
+          </div>
+        </div>
       </div>
 
-      <div className="space-y-6">
-        {children}
-
-        <form
-          className="space-y-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!soldOut) addItem(product, variantId, quantity);
-          }}
-        >
-          {product.variants && (
-            <fieldset>
-              <legend className="mb-3 text-sm font-semibold">
-                {variantName}: <span className="font-normal">{selected?.label}</span>
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {options.map((option) => {
-                  const checked = option.id === variantId;
-                  return (
-                    <label
-                      key={option.id}
-                      className={cn(
-                        "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-                        checked
-                          ? "border-primary bg-primary/10 font-medium"
-                          : "hover:bg-muted",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="variant"
-                        value={option.id}
-                        checked={checked}
-                        onChange={() => setVariantId(option.id)}
-                        className="sr-only"
-                      />
-                      {option.swatch && (
-                        <span
-                          aria-hidden="true"
-                          className="size-4 rounded-full border border-black/15"
-                          style={{ backgroundColor: option.swatch }}
-                        />
-                      )}
-                      {option.label}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
-
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm font-semibold">Quantity</p>
-              <StockBadge stock={product.stock} />
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              {!soldOut && (
-                <QuantityStepper
-                  value={quantity}
-                  max={max}
-                  onChange={setQuantity}
-                  itemName={product.name}
-                  className="self-start"
-                />
-              )}
-              <Button
-                type="submit"
-                size="lg"
-                className="h-11 flex-1 text-base"
-                disabled={soldOut}
-              >
-                <ShoppingBagIcon aria-hidden="true" />
-                {soldOut ? "Sold out" : "Add to cart"}
-              </Button>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {soldOut
-                ? "This item is out of stock in our demo warehouse."
-                : `In stock: ${product.stock}. Limit ${max} per order.`}
+      {/* Reserves room so the fixed bar never covers the footer; static, so no layout shift. */}
+      <div aria-hidden="true" className="h-20 md:hidden" />
+      <div
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[transform,visibility] duration-300 ease-(--ease-out-quint) md:hidden",
+          showBar ? "visible translate-y-0" : "invisible translate-y-full",
+        )}
+        data-sticky-buy=""
+        inert={!showBar}
+      >
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">{product.name}</p>
+            <p className="truncate text-[0.9375rem] text-muted-foreground tabular-nums">
+              {formatPrice(product.price)}
+              {variant ? `, ${variant.label}` : ""}
+              {selection.quantity > 1 ? `, ${selection.quantity} pcs` : ""}
             </p>
           </div>
-        </form>
+          <Button
+            type="button"
+            disabled={soldOut}
+            onClick={() =>
+              addItem(product, selection.variantId, selection.quantity, photoRef.current)
+            }
+            aria-label={soldOut ? "Sold out" : `Add ${product.name} to cart`}
+          >
+            {soldOut ? "Sold out" : "Add to cart"}
+          </Button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

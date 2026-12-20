@@ -13,21 +13,15 @@ export const metadata: Metadata = {
 
 function ShopFallback() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[240px_1fr]" aria-busy="true">
-      <div className="space-y-4">
-        <Skeleton className="h-4 w-20" />
-        <div className="flex flex-wrap gap-2 lg:flex-col">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-9 w-24 lg:w-full" />
-          ))}
-        </div>
-        <Skeleton className="h-4 w-full" />
+    <div className="grid gap-6" aria-busy="true">
+      <div className="flex gap-2 overflow-hidden py-1">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className="h-11 w-24 shrink-0 rounded-full" />
+        ))}
       </div>
-      <div className="space-y-5">
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-4 w-48" />
-        <ProductGridSkeleton count={6} />
-      </div>
+      <Skeleton className="h-11 w-full rounded-full" />
+      <Skeleton className="h-6 w-48" />
+      <ProductGridSkeleton count={8} />
       <span className="sr-only">Loading products…</span>
     </div>
   );
@@ -35,12 +29,11 @@ function ShopFallback() {
 
 export default function ShopPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <header className="mb-8 space-y-2">
-        <h1 className="text-3xl font-semibold sm:text-4xl">Shop all products</h1>
-        <p className="max-w-prose text-muted-foreground">
-          Sixteen fictional products across four categories. Search, filter and sort:
-          everything is kept in the URL so you can share or bookmark any view.
+    <div className="wrap pt-8 md:pt-12">
+      <header className="mb-8 grid gap-3">
+        <h1 className="text-title">Shop everything</h1>
+        <p className="text-lead max-w-xl text-muted-foreground">
+          Sixteen fictional products for the home, kitchen, desk and outdoors.
         </p>
       </header>
       <Suspense fallback={<ShopFallback />}>
